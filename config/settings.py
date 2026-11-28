@@ -166,6 +166,28 @@ class Settings:
     # 没达到、或公司识别不到种子库已知公司，都会升级到LLM完整分析
     LIGHTWEIGHT_CONFIDENCE_THRESHOLD = float(os.getenv("LIGHTWEIGHT_CONFIDENCE_THRESHOLD", 0.6))
 
+    # ---- 前置领域分流（query_classifier）----
+    # 总开关：关闭时 qa_graph 的 classify_node 直通放行，行为与分流前完全一致
+    QUERY_CLASSIFIER_ENABLED = os.getenv("QUERY_CLASSIFIER_ENABLED", "true").lower() in ("1", "true", "yes")
+    # 规则+embedding 两级都判为 uncertain（灰区）时，是否升级 LLM 意图链复判
+    CLASSIFIER_LLM_FALLBACK = os.getenv("CLASSIFIER_LLM_FALLBACK", "true").lower() in ("1", "true", "yes")
+    # embedding 级判定阈值：与锚点向量组的最大余弦相似度需过此值才允许判定
+    # （默认占位值，以 scripts/eval_classifier.py 段2 阈值扫描结果为准）
+    CLASSIFIER_FIN_THRESHOLD = float(os.getenv("CLASSIFIER_FIN_THRESHOLD", 0.55))
+    CLASSIFIER_CHAT_THRESHOLD = float(os.getenv("CLASSIFIER_CHAT_THRESHOLD", 0.55))
+    # 两类相似度差值小于此值 → 灰区放行（宁可放行不可误杀）
+    CLASSIFIER_GRAY_MARGIN = float(os.getenv("CLASSIFIER_GRAY_MARGIN", 0.05))
+    # 锚点向量持久化文件（含锚点hash与embedding模型名双校验，不匹配自动重建）
+    CLASSIFIER_ANCHOR_FILE = os.getenv("CLASSIFIER_ANCHOR_FILE", "./data/classifier_anchors.json")
+
+    # ---- 查询改写（retry 轮次触发）----
+    # 是否在检索重试轮次（retry>=1）对口语化查询做一次 LLM 改写/扩展
+    REWRITE_ON_RETRY = os.getenv("REWRITE_ON_RETRY", "true").lower() in ("1", "true", "yes")
+    # true=改写走LLM；false=仅做规则清洗（去语气词/客套前缀），不调LLM
+    REWRITE_USE_LLM = os.getenv("REWRITE_USE_LLM", "true").lower() in ("1", "true", "yes")
+    # 含股票代码/公司实体等精确词的查询跳过改写（FTS5 侧重，改写反而引入噪声）
+    REWRITE_SKIP_EXACT_TERM = os.getenv("REWRITE_SKIP_EXACT_TERM", "true").lower() in ("1", "true", "yes")
+
     # ---- 多渠道推送与导出 ----
     # 导出文件（Excel/PDF）的输出目录；推送渠道的凭证（DINGTALK_WEBHOOK等）
     # 在 alert/push.py 里直接用 os.getenv 读取，和 SERVERCHAN_KEY 保持同一种写法，不放这里
@@ -173,3 +195,9 @@ class Settings:
 
 
 settings = Settings()
+
+# LangSmith 链路追踪（可选）：配置加载阶段统一初始化，覆盖所有入口；
+# 未开启/未装langsmith时自动降级不追踪，见 core/tracing.py
+from core.tracing import setup_tracing
+
+setup_tracing()

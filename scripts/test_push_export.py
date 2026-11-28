@@ -6,7 +6,7 @@
 导出测试用真实的pandas/reportlab跑一遍，产出真实文件并验证内容。
 
 用法：
-    python scripts/test_p13_push_export.py
+    python scripts/test_push_export.py
 """
 import os
 import sys

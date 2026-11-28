@@ -19,6 +19,16 @@ class QAState(TypedDict):
     used_docs: List[Document]     # 实际送入LLM的文档（trim后），校验层以此为准核对事实
     verification: Optional[dict]  # core/faithfulness.verify_answer 的校验结果（审计/展示用）
     verify_retries: int           # 幻觉重生成已用次数（上限1次，防止无限循环）
+    # ---- 前置领域分流 ----
+    domain: Optional[str]              # financial / general / uncertain（审计/展示用）
+    domain_backend: Optional[str]      # rule / embedding / llm / disabled（分类来源留痕）
+    domain_confidence: Optional[float] # 分类置信度（rule固定0.95，embedding为相似度差值）
+    # /query路径由 router_graph 传入的预分类结果（避免qa路径重复分类）；qa直连时为None
+    domain_preflight: Optional[dict]
+    # ---- 查询改写 ----
+    original_query: Optional[str]  # 改写前的用户原始问题（KG实体匹配/审计展示用）
+    rewritten_query: Optional[str] # 改写后的检索查询（与送入检索的内容对齐）
+    rewrite_done: bool             # 本次请求是否已做过改写（每请求最多一次）
 
 
 class PipelineState(TypedDict):

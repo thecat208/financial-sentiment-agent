@@ -13,9 +13,13 @@ class IntentResult(BaseModel):
     )
     company: str = Field(description="用户提到的公司名称，没有明确提及则返回空字符串")
     date: str = Field(description="用户提到的具体日期，格式YYYY-MM-DD，没有则返回空字符串")
+    domain: str = Field(
+        default="financial",
+        description="输入所属领域，取值仅限：financial（金融/公司/行业/市场/投资/舆情相关）/ general（寒暄、天气、写代码、生活闲聊等无关内容）",
+    )
 
 
-INTENT_TEMPLATE = """你是金融舆情系统的意图识别助手，需要判断用户输入属于哪种类型，并提取其中提到的公司名和日期。
+INTENT_TEMPLATE = """你是金融舆情系统的意图识别助手，需要判断用户输入属于哪种类型，并提取其中提到的公司名和日期。同时判断输入是否属于金融领域：与公司、行业、市场、投资、舆情无关的日常闲聊判为 general。
 
 用户输入：{query}
 """

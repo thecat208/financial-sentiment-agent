@@ -2,7 +2,7 @@
 验收测试：SaaS化基础能力（用量统计/审计留痕）。
 
 用法：
-    SQLITE_DB_PATH=/tmp/p14_test.db python scripts/test_p14_saas.py
+    SQLITE_DB_PATH=/tmp/p14_test.db python scripts/test_saas.py
 """
 import os
 import sys

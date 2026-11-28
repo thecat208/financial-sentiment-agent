@@ -6,7 +6,7 @@
 分流决策是否符合设计——用断言而不是打印百分比）。
 
 用法：
-    python scripts/test_p12_lightweight.py
+    python scripts/test_lightweight.py
 """
 import os
 import sys

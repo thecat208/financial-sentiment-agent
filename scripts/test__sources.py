@@ -7,7 +7,7 @@
   2. source字段能区分"机构公告"/"新闻资讯"/"社交媒体"等来源类型
 
 用法：
-    SQLITE_DB_PATH=/tmp/p10_test.db python scripts/test_p10_sources.py
+    SQLITE_DB_PATH=/tmp/p10_test.db python scripts/test__sources.py
 """
 import sys
 import os

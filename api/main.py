@@ -13,13 +13,16 @@ FastAPI 对外接口层。
 
 文档地址：启动后访问 http://localhost:8000/docs （Swagger UI，自动生成）
 """
+from pathlib import Path
+
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 
 from config.settings import settings
 from storage.db import init_db
 from storage.usage_tracker import record_api_call
-from api.routers import query, ingest, companies, alerts, market, industry, usage
+from api.routers import query, ingest, companies, alerts, market, industry, usage, model_config, multimodal
 
 app = FastAPI(
     title="金融舆情分析系统 API",
@@ -46,6 +49,8 @@ app.include_router(alerts.router)
 app.include_router(market.router)
 app.include_router(industry.router)
 app.include_router(usage.router)
+app.include_router(model_config.router)
+app.include_router(multimodal.router)
 
 
 @app.middleware("http")
@@ -77,14 +82,26 @@ def _on_startup():
     init_db()
 
 
+# Web控制台静态页面（黑金主题单页应用）。放在api/static/下，根路径直接返回，
+# 页面里所有请求都走相对路径的同源 /api/*，不依赖额外的前端构建步骤。
+STATIC_DIR = Path(__file__).resolve().parent / "static"
+
+
 @app.get("/health", tags=["系统"], summary="健康检查")
 def health():
     return {"status": "ok"}
 
 
-@app.get("/", tags=["系统"], summary="根路径，指向API文档")
-def root():
-    return {"message": "金融舆情分析系统 API 已启动", "docs": "/docs"}
+@app.get("/", tags=["系统"], summary="Web控制台（多主题）")
+def web_console():
+    # no-cache：控制台页面更新后浏览器必须重新拉取，避免用户停留在旧版本界面
+    return FileResponse(STATIC_DIR / "index.html", media_type="text/html",
+                        headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/api-info", tags=["系统"], summary="API信息（JSON）")
+def api_info():
+    return {"message": "金融舆情分析系统 API 已启动", "docs": "/docs", "web_console": "/"}
 
 
 if __name__ == "__main__":

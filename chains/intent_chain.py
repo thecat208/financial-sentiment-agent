@@ -13,8 +13,16 @@ from core.retry import with_retry, with_retry_async
 from config.settings import settings
 
 VALID_INTENTS = {"qa", "report", "alert_stats", "other"}
+VALID_DOMAINS = {"financial", "general"}
 
 logger = get_logger("chain.intent")
+
+
+def _normalize_domain(result_dict: dict) -> dict:
+    """domain 归一化：非法值/缺失（旧缓存条目）一律归 financial——误杀风险最低。"""
+    if result_dict.get("domain") not in VALID_DOMAINS:
+        result_dict["domain"] = "financial"
+    return result_dict
 
 
 @with_retry()
@@ -27,12 +35,13 @@ def _classify_uncached(query: str) -> dict:
     result_dict = output.dict() if hasattr(output, "dict") else dict(output)
     if result_dict.get("intent") not in VALID_INTENTS:
         raise ValueError(f"意图识别返回非法值：{result_dict.get('intent')}")
-    return result_dict
+    return _normalize_domain(result_dict)
 
 
 def classify_intent(query: str) -> dict:
     """
-    返回 {"intent": "qa"/"report"/"alert_stats"/"other", "company": str, "date": str}
+    返回 {"intent": "qa"/"report"/"alert_stats"/"other",
+          "company": str, "date": str, "domain": "financial"/"general"}
 
     命中缓存直接返回；解析失败或LLM返回异常值时，兜底为"qa"——
     走最通用的问答路径，不让意图识别本身的异常阻塞整个流程
@@ -43,7 +52,7 @@ def classify_intent(query: str) -> dict:
     except Exception as e:
         # 兜底不中断流程，但真因要留痕，否则意图识别失效时外部只看到"什么都是qa"
         logger.warning("意图识别调用失败，兜底为qa（%s: %s）", type(e).__name__, e)
-        return {"intent": "qa", "company": "", "date": ""}
+        return {"intent": "qa", "company": "", "date": "", "domain": "financial"}
 
 
 # ================= 异步版 =================
@@ -60,7 +69,7 @@ async def _classify_uncached_async(query: str) -> dict:
     result_dict = output.dict() if hasattr(output, "dict") else dict(output)
     if result_dict.get("intent") not in VALID_INTENTS:
         raise ValueError(f"意图识别返回非法值：{result_dict.get('intent')}")
-    return result_dict
+    return _normalize_domain(result_dict)
 
 
 async def classify_intent_async(query: str) -> dict:
@@ -69,4 +78,4 @@ async def classify_intent_async(query: str) -> dict:
         return await _classify_uncached_async(query)
     except Exception as e:
         logger.warning("意图识别调用失败，兜底为qa（%s: %s）", type(e).__name__, e)
-        return {"intent": "qa", "company": "", "date": ""}
+        return {"intent": "qa", "company": "", "date": "", "domain": "financial"}

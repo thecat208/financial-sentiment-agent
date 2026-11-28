@@ -7,7 +7,7 @@
   2. 事件类型能归到预定义类目里而不是自由文本
 
 用法：
-    SQLITE_DB_PATH=/tmp/p9_test.db python scripts/test_p9_dimensions.py
+    SQLITE_DB_PATH=/tmp/p9_test.db python scripts/test_dimensions.py
 """
 import sys
 import os

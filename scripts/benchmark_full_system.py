@@ -472,8 +472,8 @@ def benchmark_api_latency():
 def benchmark_test_suite():
     _section("10. 自动化测试套件汇总")
     test_scripts = [
-        "test_p9_dimensions.py", "test_p10_sources.py", "test_p11_industry.py",
-        "test_api.py", "test_p12_lightweight.py", "test_p13_push_export.py", "test_p14_saas.py",
+        "test_dimensions.py", "test__sources.py", "test_industry.py",
+        "test_api.py", "test_lightweight.py", "test_push_export.py", "test_saas.py",
     ]
     base_dir = os.path.dirname(os.path.abspath(__file__))
     root_dir = os.path.dirname(base_dir)

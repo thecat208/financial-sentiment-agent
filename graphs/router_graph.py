@@ -11,6 +11,7 @@
 from typing import TypedDict, Optional
 from langgraph.graph import StateGraph, END
 from chains.intent_chain import classify_intent
+from chains.query_classifier import classify_domain
 from graphs.qa_graph import ask
 from graphs.report_graph import generate_report
 from storage.repository import get_alert_stats
@@ -18,6 +19,7 @@ from memory.memory_manager import record_turn
 from core.rate_limiter import allow
 from core.compliance import contains_sensitive
 from core.usage_context import set_usage_context
+from config.settings import settings
 
 
 class RouterState(TypedDict):
@@ -29,14 +31,44 @@ class RouterState(TypedDict):
     date: Optional[str]
     result_text: Optional[str]
     result_payload: Optional[dict]
+    # /query路径的领域预分类结果（透传给 qa_graph.ask，避免 classify_node 重复分类）
+    domain_preflight: Optional[dict]
+
+
+def _route_general_if_needed(state: RouterState, pre: dict) -> bool:
+    """分流层判定为 general 且开关开启 → 走 other 分支，返回True。
+
+    规则级果断 general（backend=rule）直接拦截，省掉一次LLM意图调用；
+    LLM级判定 general（backend=llm）同样拦截（意图与领域一次调用同时拿到）。
+    """
+    if not settings.QUERY_CLASSIFIER_ENABLED:
+        return False
+    return pre.get("domain") == "general"
 
 
 def intent_node(state: RouterState) -> RouterState:
     set_usage_context(state.get("tenant_id", "default"), "intent")  # 用量归因
-    parsed = classify_intent(state["query"])
+
+    # 前置两级分类（规则+embedding，毫秒级）：果断 general → 直接 other，零LLM调用
+    pre = classify_domain(state["query"])
+    if _route_general_if_needed(state, pre):
+        state["intent"] = "other"
+        state["company"] = None
+        state["date"] = None
+        state["domain_preflight"] = pre
+        return state
+
+    parsed = classify_intent(state["query"])  # 一次LLM调用同时拿 intent + domain
     state["intent"] = parsed["intent"]
     state["company"] = parsed.get("company") or None
     state["date"] = parsed.get("date") or None
+    state["domain_preflight"] = {
+        "domain": parsed.get("domain", "financial"),
+        "backend": "llm",
+    }
+    # LLM 级判定 general（如含公司名的闲聊被规则放过）→ 复用 other 分支拦截
+    if _route_general_if_needed(state, state["domain_preflight"]):
+        state["intent"] = "other"
     return state
 
 
@@ -50,12 +82,14 @@ def route_by_intent(state: RouterState) -> str:
 
 def qa_node(state: RouterState) -> RouterState:
     # rate_limit=False：handle_query入口已经做过限流，避免同一请求被计两次
+    # domain_preflight：intent_node 已做过 LLM 级领域判定，透传给 qa_graph 复用
     result = ask(
         state["query"],
         company=state.get("company"),
         tenant_id=state.get("tenant_id", "default"),
         session_id=state.get("session_id"),
         rate_limit=False,
+        domain_preflight=state.get("domain_preflight"),
     )
     state["result_text"] = result["answer"]
     state["result_payload"] = result
@@ -108,11 +142,28 @@ def build_router_graph(async_mode: bool = False):
         from graphs.report_graph import generate_report_async
 
         async def intent_node_async(state: RouterState) -> RouterState:
+            import asyncio
             set_usage_context(state.get("tenant_id", "default"), "intent")
+
+            # 前置两级分类：embedding 部分有CPU开销，丢线程池
+            pre = await asyncio.to_thread(classify_domain, state["query"])
+            if _route_general_if_needed(state, pre):
+                state["intent"] = "other"
+                state["company"] = None
+                state["date"] = None
+                state["domain_preflight"] = pre
+                return state
+
             parsed = await classify_intent_async(state["query"])
             state["intent"] = parsed["intent"]
             state["company"] = parsed.get("company") or None
             state["date"] = parsed.get("date") or None
+            state["domain_preflight"] = {
+                "domain": parsed.get("domain", "financial"),
+                "backend": "llm",
+            }
+            if _route_general_if_needed(state, state["domain_preflight"]):
+                state["intent"] = "other"
             return state
 
         async def qa_node_async(state: RouterState) -> RouterState:
@@ -122,6 +173,7 @@ def build_router_graph(async_mode: bool = False):
                 tenant_id=state.get("tenant_id", "default"),
                 session_id=state.get("session_id"),
                 rate_limit=False,
+                domain_preflight=state.get("domain_preflight"),
             )
             state["result_text"] = result["answer"]
             state["result_payload"] = result
@@ -205,6 +257,7 @@ def handle_query(query: str, tenant_id: str = "default", session_id: str = None)
         "date": None,
         "result_text": None,
         "result_payload": None,
+        "domain_preflight": None,
     }
     result = router_app.invoke(initial_state)
     if session_id:
@@ -239,6 +292,7 @@ async def handle_query_async(query: str, tenant_id: str = "default", session_id:
         "date": None,
         "result_text": None,
         "result_payload": None,
+        "domain_preflight": None,
     }
     result = await router_app_async.ainvoke(initial_state)
     if session_id:

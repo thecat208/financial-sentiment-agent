@@ -7,7 +7,7 @@
   2. 能看到一个按行业排序的舆情热度榜单（get_industry_heat_ranking）
 
 用法：
-    SQLITE_DB_PATH=/tmp/p11_test.db python scripts/test_p11_industry.py
+    SQLITE_DB_PATH=/tmp/p11_test.db python scripts/test_industry.py
 """
 import sys
 import os

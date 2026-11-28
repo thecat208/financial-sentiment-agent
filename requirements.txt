@@ -25,5 +25,6 @@ fastapi  # 对外REST API接口层
 uvicorn[standard]  # 运行FastAPI应用的ASGI服务器
 openpyxl  # P13 日报导出Excel
 reportlab  # P13 日报导出PDF
+langsmith  # LangSmith全链路追踪（可选：.env开启LANGSMITH_TRACING才上报，未安装自动降级不追踪）
 jieba  # FTS5中文分词（可选：未安装时关键词检索自动降级为二元组分词，召回略降但可用）
 faster-whisper  # 视频ASR语音转写（可选：未安装/模型加载失败时语音内容为空，关键帧OCR与主流程不受影响）
