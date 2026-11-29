@@ -7,12 +7,16 @@
   2. source字段能区分"机构公告"/"新闻资讯"/"社交媒体"等来源类型
 
 用法：
-    SQLITE_DB_PATH=/tmp/p10_test.db python scripts/test__sources.py
+    SQLITE_DB_PATH=/tmp/p10_test.db python scripts/test_sources.py
 """
 import sys
 import os
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+# 测试隔离兜底：未显式指定 SQLITE_DB_PATH 时自动写临时库，防止误写真实主库
+import tempfile as _tempfile
+os.environ.setdefault("SQLITE_DB_PATH", os.path.join(_tempfile.mkdtemp(prefix="test_sources_db_"), "test.db"))
 
 from core.taxonomy import SOURCE_TYPES, normalize_source_type, get_source_credibility
 from ingestion.announcement_source import fetch_announcements

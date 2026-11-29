@@ -1,6 +1,6 @@
 """
 知识图谱演示（知识图谱与RAG工程）。
-运行方式：python scripts/run_kg_demo.py
+运行方式：python scripts/demo_kg.py
 
 展示：图构建规模、当前后端（Neo4j/NetworkX）、实体识别、
 典型图谱查询（行业成员 / 两实体关系 / 关系路径）、以及"图谱类问题"判定（混合路由）。

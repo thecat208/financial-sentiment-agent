@@ -22,10 +22,11 @@ from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, Tabl
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.cidfonts import UnicodeCIDFont
 
+from config.settings import settings
 from core.compliance import DISCLAIMER
 
-EXPORT_DIR = os.getenv("EXPORT_DIR", "./exports")
-REPORTS_DIR = os.getenv("REPORTS_DIR", "./reports")
+EXPORT_DIR = settings.EXPORT_DIR
+REPORTS_DIR = settings.REPORTS_DIR
 
 _CJK_FONT = "STSong-Light"
 _font_registered = False

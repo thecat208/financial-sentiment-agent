@@ -19,6 +19,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import streamlit as st
 import pandas as pd
 
+from config.settings import settings
 from graphs.qa_graph import ask
 from graphs.router_graph import handle_query
 from memory.memory_manager import get_status, clear_memory
@@ -372,7 +373,7 @@ with tab_history:
 
 # ========== Tab 3: 日报查看 ==========
 with tab_report:
-    reports_dir = os.path.join(os.getenv("REPORTS_DIR", "./reports"), CURRENT_TENANT_ID)
+    reports_dir = os.path.join(settings.REPORTS_DIR, CURRENT_TENANT_ID)
 
     if not os.path.isdir(reports_dir):
         st.info("还没有生成过日报，先运行 scripts/run_daily_report.py")

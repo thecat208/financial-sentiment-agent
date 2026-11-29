@@ -1,6 +1,6 @@
 """
 手动测试多轮追问记忆（上下文与记忆管理）。
-运行方式：python scripts/run_memory_demo.py
+运行方式：python scripts/demo_memory.py
 
 用法：在一个会话里连续提问，第二个问题可以用指代词（如"那它呢？"），
 看系统是否结合上一轮对话理解。输入 quit/exit/退出 结束。

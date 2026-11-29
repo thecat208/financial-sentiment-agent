@@ -5,7 +5,7 @@
 "清洗→分析→入库→预警"链路，验证 source_type 能正确区分来源类型。
 
 用法：
-    python scripts/run_multi_source_demo.py 宁德时代
+    python scripts/demo_multi_source.py 宁德时代
 """
 import sys
 import os

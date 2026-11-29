@@ -68,15 +68,16 @@ for suffix in ["", "-wal", "-shm"]:
     if os.path.exists(src):
         shutil.copy2(src, old_db + suffix)
 old_cnt = sqlite3.connect(old_db).execute("SELECT COUNT(*) FROM sentiment_records").fetchone()[0]
-if old_cnt == 0:
-    # 真实库sentiment_records当前为空，无法测"存量回填"——插入模拟旧数据：
-    # 直连raw INSERT（不走insert_record），fts_tokens保持NULL，等价于升级前的老库
-    legacy = sqlite3.connect(old_db)
-    legacy.execute("INSERT INTO sentiment_records (cleaned_text, company, tenant_id) VALUES ('老数据：宁德时代发行可转债获批', '宁德时代', 'default')")
-    legacy.execute("INSERT INTO sentiment_records (cleaned_text, company, tenant_id) VALUES ('老数据：贵州茅台发布三季报', '贵州茅台', 'default')")
-    legacy.commit()
-    legacy.close()
-    old_cnt = 2
+# 无论真实库是否已有数据，都追加两条含已知词（可转债）的合成老数据：
+# 直连raw INSERT（不走insert_record），fts_tokens保持NULL，等价于升级前的老库。
+# 回填/召回断言只依赖这两条的可预期内容，不受真实库数据变化影响（2026-11-28
+# 数据目录统一后真实库不再为空，原"仅空库才注入"的假设会跳过合成数据导致误报）。
+legacy = sqlite3.connect(old_db)
+legacy.execute("INSERT INTO sentiment_records (cleaned_text, company, tenant_id) VALUES ('老数据：宁德时代发行可转债获批', '宁德时代', 'default')")
+legacy.execute("INSERT INTO sentiment_records (cleaned_text, company, tenant_id) VALUES ('老数据：贵州茅台发布三季报', '贵州茅台', 'default')")
+legacy.commit()
+legacy.close()
+old_cnt = sqlite3.connect(old_db).execute("SELECT COUNT(*) FROM sentiment_records").fetchone()[0]
 os.environ["SQLITE_DB_PATH"] = old_db
 for m in [m for m in list(sys.modules) if m.startswith(("storage", "config"))]:
     del sys.modules[m]

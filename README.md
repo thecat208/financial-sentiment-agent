@@ -92,7 +92,7 @@ financial-sentiment-agent/
 ├── scripts/                    # 评测 / 基准 / 验收测试 / locust 压测脚本
 ├── Dockerfile                  # 生产镜像（ffmpeg + tesseract 内置）
 ├── docker-compose.yml          # API + Streamlit 双服务编排
-└── 项目测试指标报告.md           # 全部实测指标的测试方法与数据来源
+└── doc/                        # 技术文档：快速上手 / vLLM 部署 runbook / 测试指标报告 / 现状整理
 ```
 
 ## 快速开始
@@ -143,7 +143,7 @@ python scripts/test_db_concurrency.py        # 数据库并发验收
 python scripts/test_api.py                   # API 全端点测试
 
 # 需要真实 LLM 的评测
-python scripts/evaluate_phrasebank.py        # LLM 情感分类评测
+python scripts/eval_phrasebank.py        # LLM 情感分类评测
 python scripts/eval_retrieval.py             # 检索质量评测（40 条标注查询）
 python scripts/eval_hallucination.py         # 幻觉控制评测（库内/库外各 15 题）
 
@@ -151,7 +151,7 @@ python scripts/eval_hallucination.py         # 幻觉控制评测（库内/库�
 locust -f scripts/locustfile.py --headless -u 10 -r 2 -t 1m
 ```
 
-各项指标的完整数据、测试方法与数据来源见 [项目测试指标报告.md](./项目测试指标报告.md)。
+各项指标的完整数据、测试方法与数据来源见 [项目测试指标报告.md](./doc/项目测试指标报告.md)。
 
 ## 技术栈
 

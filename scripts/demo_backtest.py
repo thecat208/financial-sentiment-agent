@@ -4,7 +4,7 @@
 运行前提：先跑过 scripts/run_pipeline.py 产生一些舆情数据（最好包含触发过预警的记录）。
 
 用法：
-    python scripts/run_backtest_demo.py 公司名 [--days 90] [--holding 5]
+    python scripts/demo_backtest.py 公司名 [--days 90] [--holding 5]
 """
 import sys
 import os

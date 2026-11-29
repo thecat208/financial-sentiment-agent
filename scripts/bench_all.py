@@ -12,7 +12,7 @@
 准确率、RAG检索准确率/召回率、端到端预警误报率。
 
 用法：
-    SQLITE_DB_PATH=/tmp/benchmark.db python scripts/benchmark_all.py
+    SQLITE_DB_PATH=/tmp/benchmark.db python scripts/bench_all.py
 """
 import os
 import sys
@@ -160,7 +160,7 @@ def eval_pii_desensitize():
 def eval_lightweight_prefilter():
     from chains.analysis_chain import _try_lightweight_fastpath
 
-    # 与 scripts/evaluate_lightweight_prefilter.py 的 PART_B_CASES 保持一致
+    # 与 scripts/eval_lightweight_prefilter.py 的 PART_B_CASES 保持一致
     cases = [
         ("贵州茅台2025年净利润再创新高，并提升年度分红比例。", "fastpath", "正面"),
         ("宁德时代与特斯拉签署长期供货协议，订单量大幅增长。", "fastpath", "正面"),

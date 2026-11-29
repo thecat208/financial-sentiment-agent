@@ -44,7 +44,7 @@ os.environ["ANONYMIZED_TELEMETRY"] = "False"
 # EMBEDDING_PROVIDER 不在此覆盖：跟随 .env 的生产配置（local: D:\test_model\bge-large-zh-v1.5）
 os.environ["ANONYMIZED_TELEMETRY"] = "False"
 
-from eval_corpus import DOCS, QUERIES  # noqa: E402
+from eval_retrieval_corpus import DOCS, QUERIES  # noqa: E402
 
 K = 5           # 与 settings.RETRIEVE_TOP_K 对齐
 TOPN = 10       # 评测窗口

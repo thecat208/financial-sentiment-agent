@@ -5,7 +5,7 @@
 
 Part A：轻量模型本身的情感判断质量
   用 data/Sentences_AllAgree.txt（financial phrasebank 英文原版，与
-  scripts/evaluate_phrasebank.py 的 LLM 评测同源）seed=42 固定抽样 100 条，
+  scripts/eval_phrasebank.py 的 LLM 评测同源）seed=42 固定抽样 100 条，
   测轻量模型的整体情感准确率，可与 LLM 评测结果直接对比。
   注意：语料为英文，LIGHTWEIGHT_HF_MODEL 需配置为支持英文的模型
   （如 cardiffnlp/twitter-roberta-base-sentiment-latest，三分类）。
@@ -17,7 +17,7 @@ Part B：完整前置筛选流程的独立处理率
   LLM调用量下降比例。
 
 运行方式：
-    python scripts/evaluate_lightweight_prefilter.py
+    python scripts/eval_lightweight_prefilter.py
 """
 import os
 import random
@@ -66,7 +66,7 @@ def part_a_sentiment_quality():
     print("=" * 70)
 
     # 中文翻译版 Sentences_100.txt 已不在 data/ 目录；Part A 改用与
-    # evaluate_phrasebank.py（LLM 评测）同源的 AllAgree 英文原版抽样，
+    # eval_phrasebank.py（LLM 评测）同源的 AllAgree 英文原版抽样，
     # 两条评测链路数据口径一致，准确率可直接对比。
     # 注意：语料是英文，LIGHTWEIGHT_HF_MODEL 需配置为支持英文的模型
     # （如 cardiffnlp/twitter-roberta-base-sentiment-latest，三分类）；

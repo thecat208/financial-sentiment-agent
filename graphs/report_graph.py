@@ -15,9 +15,10 @@ from graphs.state_schemas import ReportState
 from storage.repository import get_daily_company_stats, get_daily_records
 from chains.report_chain import summarize_company
 from alert.push import push_all
+from config.settings import settings
 from core.compliance import append_disclaimer
 
-REPORTS_DIR = os.getenv("REPORTS_DIR", "./reports")
+REPORTS_DIR = settings.REPORTS_DIR
 
 
 def fetch_stats_node(state: ReportState) -> ReportState:

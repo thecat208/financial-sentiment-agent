@@ -5,12 +5,14 @@
 import os
 from dotenv import load_dotenv
 
+from config.paths import resolve_path
+
 load_dotenv()
 
 
 class Settings:
     # ---- LLM 配置 ----
-    LLM_PROVIDER = os.getenv("LLM_PROVIDER", "anthropic")  # anthropic / openai
+    LLM_PROVIDER = os.getenv("LLM_PROVIDER", "anthropic")
 
     ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")
     ANTHROPIC_MODEL = os.getenv("ANTHROPIC_MODEL", "claude-sonnet-4-6")
@@ -27,11 +29,12 @@ class Settings:
     LLM_STRUCTURED_METHOD = os.getenv("LLM_STRUCTURED_METHOD", "auto")
 
     # ---- Embedding 配置 ----
-    EMBEDDING_PROVIDER = os.getenv("EMBEDDING_PROVIDER", "local")  # local / openai
+    EMBEDDING_PROVIDER = os.getenv("EMBEDDING_PROVIDER", "local")
     LOCAL_EMBEDDING_MODEL = os.getenv("LOCAL_EMBEDDING_MODEL", "BAAI/bge-small-zh-v1.5")
 
     # ---- 向量库配置 ----
-    CHROMA_PERSIST_DIR = os.getenv("CHROMA_PERSIST_DIR", "./data/chroma_db")
+    # 数据类路径：相对值统一锚定到项目根（见 config/paths.py），不随启动目录漂移
+    CHROMA_PERSIST_DIR = resolve_path("CHROMA_PERSIST_DIR", "./data/chroma_db")
     CHROMA_COLLECTION_NAME = os.getenv("CHROMA_COLLECTION_NAME", "financial_sentiment")
 
     # ---- 检索参数 ----
@@ -109,14 +112,14 @@ class Settings:
     NEO4J_USER = os.getenv("NEO4J_USER", "neo4j")
     NEO4J_PASSWORD = os.getenv("NEO4J_PASSWORD", "")
     # NetworkX降级后端时的图持久化文件
-    KG_FILE_PATH = os.getenv("KG_FILE_PATH", "./data/knowledge_graph.json")
+    KG_FILE_PATH = resolve_path("KG_FILE_PATH", "./data/knowledge_graph.json")
     # 构建图时是否加载内置种子金融知识库
     KG_LOAD_SEED = os.getenv("KG_LOAD_SEED", "true").lower() in ("1", "true", "yes")
 
     # ---- 向量索引重建 ----
     VECTOR_REBUILD_HOUR = int(os.getenv("VECTOR_REBUILD_HOUR", 2))  # 每日重建时间（凌晨2点）
     # 活跃Chroma集合指针文件（重建后切换集合名）
-    CHROMA_ACTIVE_POINTER = os.getenv("CHROMA_ACTIVE_POINTER", "./data/chroma_active.json")
+    CHROMA_ACTIVE_POINTER = resolve_path("CHROMA_ACTIVE_POINTER", "./data/chroma_active.json")
 
     # ---- 安全与合规 ----
     # 敏感词清单文件路径（每行一个词）；留空用内置默认清单
@@ -178,7 +181,7 @@ class Settings:
     # 两类相似度差值小于此值 → 灰区放行（宁可放行不可误杀）
     CLASSIFIER_GRAY_MARGIN = float(os.getenv("CLASSIFIER_GRAY_MARGIN", 0.05))
     # 锚点向量持久化文件（含锚点hash与embedding模型名双校验，不匹配自动重建）
-    CLASSIFIER_ANCHOR_FILE = os.getenv("CLASSIFIER_ANCHOR_FILE", "./data/classifier_anchors.json")
+    CLASSIFIER_ANCHOR_FILE = resolve_path("CLASSIFIER_ANCHOR_FILE", "./data/classifier_anchors.json")
 
     # ---- 查询改写（retry 轮次触发）----
     # 是否在检索重试轮次（retry>=1）对口语化查询做一次 LLM 改写/扩展
@@ -191,7 +194,9 @@ class Settings:
     # ---- 多渠道推送与导出 ----
     # 导出文件（Excel/PDF）的输出目录；推送渠道的凭证（DINGTALK_WEBHOOK等）
     # 在 alert/push.py 里直接用 os.getenv 读取，和 SERVERCHAN_KEY 保持同一种写法，不放这里
-    EXPORT_DIR = os.getenv("EXPORT_DIR", "./exports")
+    EXPORT_DIR = resolve_path("EXPORT_DIR", "./exports")
+    # 日报产出目录（原三处各自 os.getenv 读取，收编到统一配置）
+    REPORTS_DIR = resolve_path("REPORTS_DIR", "./reports")
 
 
 settings = Settings()

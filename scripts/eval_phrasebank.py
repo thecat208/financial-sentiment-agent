@@ -1,7 +1,7 @@
 """
 用 HuggingFace financial_phrasebank 数据集评测系统情感分析准确率。
 
-与 scripts/evaluate_sentiment.py 的区别：那边是内置的十几条手写样例，
+与 scripts/eval_sentiment.py 的区别：那边是内置的十几条手写样例，
 这里是引入外部真实标注数据集（Malo et al. 2014，金融新闻句子+正/中/负标注），
 规模可控（默认抽样100条），作为更可信的量化指标来源。
 
@@ -22,10 +22,10 @@
 - 数据源加载：自动识别 data/ 目录下的 Sentences_*.txt 文件，零配置。
 
 运行方式：
-    python scripts/evaluate_phrasebank.py            # 默认用 AllAgree，抽100条
-    python scripts/evaluate_phrasebank.py --n 500    # 换抽样量
-    python scripts/evaluate_phrasebank.py --file Sentences_75Agree.txt  # 换文件
-    python scripts/evaluate_phrasebank.py --dry-run  # 只加载并打印抽样样本，不调LLM
+    python scripts/eval_phrasebank.py            # 默认用 AllAgree，抽100条
+    python scripts/eval_phrasebank.py --n 500    # 换抽样量
+    python scripts/eval_phrasebank.py --file Sentences_75Agree.txt  # 换文件
+    python scripts/eval_phrasebank.py --dry-run  # 只加载并打印抽样样本，不调LLM
 前置：已按 APIKey配置指南.md 配置好 LLM API Key；已将数据集放入 data/ 目录。
 """
 import argparse
@@ -118,7 +118,7 @@ def load_phrasebank(file_path: str) -> list[tuple[str, str]]:
             labels.append(_norm_label(label.strip()))
 
     items = list(zip(sentences, labels))
-    print(f"[evaluate_phrasebank] 已加载：{os.path.basename(file_path)}，共 {len(items)} 条")
+    print(f"[eval_phrasebank] 已加载：{os.path.basename(file_path)}，共 {len(items)} 条")
     return items
 
 
@@ -157,7 +157,7 @@ def main():
     selected = _select_file(args.file)
 
     if selected is None:
-        print(f"[evaluate_phrasebank] 在 {DATA_DIR} 下未找到任何 Sentences_*.txt 文件。")
+        print(f"[eval_phrasebank] 在 {DATA_DIR} 下未找到任何 Sentences_*.txt 文件。")
         print("")
         print("请按以下步骤操作：")
         print("  1. 下载数据集压缩包：")
@@ -175,7 +175,7 @@ def main():
     available = _discover_files()
     if len(available) > 1:
         others = [os.path.basename(f) for f in available if f != selected]
-        print(f"[evaluate_phrasebank] 检测到 {len(available)} 个数据集文件，"
+        print(f"[eval_phrasebank] 检测到 {len(available)} 个数据集文件，"
               f"当前使用：{os.path.basename(selected)}，"
               f"可选：{', '.join(others)}（用 --file 切换）")
 
@@ -257,7 +257,7 @@ def main():
             print(f"  {cnt:>4} 次：{reason}")
     print("=" * 60)
     print("说明：financial_phrasebank 的 neutral 同时涵盖中性/混合情绪，且为英文文本，")
-    print("     准确率会低于中文测试集，可与 scripts/evaluate_sentiment.py 的结果对照参考。")
+    print("     准确率会低于中文测试集，可与 scripts/eval_sentiment.py 的结果对照参考。")
 
 
 if __name__ == "__main__":

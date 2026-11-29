@@ -169,7 +169,7 @@ def benchmark_lightweight_prefilter():
     _section("3. 轻量模型情感前置筛选（chains/lightweight_sentiment.py）")
     from chains.analysis_chain import _try_lightweight_fastpath
 
-    # 和 scripts/evaluate_lightweight_prefilter.py 的Part B同一份测试集，
+    # 和 scripts/eval_lightweight_prefilter.py 的Part B同一份测试集，
     # 重新运行以保证结果为当次实测
     cases = [
         ("贵州茅台2025年净利润再创新高，并提升年度分红比例。", "fastpath", "正面"),
@@ -472,7 +472,7 @@ def benchmark_api_latency():
 def benchmark_test_suite():
     _section("10. 自动化测试套件汇总")
     test_scripts = [
-        "test_dimensions.py", "test__sources.py", "test_industry.py",
+        "test_dimensions.py", "test_sources.py", "test_industry.py",
         "test_api.py", "test_lightweight.py", "test_push_export.py", "test_saas.py",
     ]
     base_dir = os.path.dirname(os.path.abspath(__file__))

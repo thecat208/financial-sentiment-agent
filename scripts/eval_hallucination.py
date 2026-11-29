@@ -4,8 +4,8 @@
 对应 README 6.1 问题3（LLM幻觉只有Prompt软约束，无程序化校验）。
 
 评测设计：
-- 语料：eval_corpus.py 的104篇（灌库+向量索引，与问题②评测同一套环境隔离方案）
-- 问题：hallucination_corpus.py 30条（in库内可回答15 / out库外不可回答15）
+- 语料：eval_retrieval_corpus.py 的104篇（灌库+向量索引，与问题②评测同一套环境隔离方案）
+- 问题：eval_hallucination_corpus.py 30条（in库内可回答15 / out库外不可回答15）
 - 对比两种模式（同一进程内切换，检索结果共用保证公平）：
   baseline：QA_VERIFY=0，原版prompt（历史行为）
   verified：QA_VERIFY=1，引用标注prompt + faithfulness三层校验 + 受限重生成
@@ -42,8 +42,8 @@ os.environ["CHROMA_ACTIVE_POINTER"] = os.path.join(EVAL_DIR, "eval_hallu_active.
 os.environ["ANONYMIZED_TELEMETRY"] = "False"
 # QA_VERIFY 不在此设置：脚本内分阶段动态切换（baseline=0 / verified=1）
 
-from eval_corpus import DOCS  # noqa: E402
-from hallucination_corpus import QUESTIONS  # noqa: E402
+from eval_retrieval_corpus import DOCS  # noqa: E402
+from eval_hallucination_corpus import QUESTIONS  # noqa: E402
 
 llm_calls = {"n": 0}
 

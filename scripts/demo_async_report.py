@@ -4,7 +4,7 @@
 对比 graphs/report_graph.generate_report() 的同步调用——同步版会一直阻塞到
 所有公司的LLM小结生成完才返回；这里 submit 立刻返回，由后台worker异步执行。
 
-运行方式：python scripts/run_async_report.py
+运行方式：python scripts/demo_async_report.py
 """
 import sys
 import os

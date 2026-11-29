@@ -1,5 +1,5 @@
 """
-模型质量离线评测（情感分析任务）。运行方式：python scripts/evaluate_sentiment.py
+模型质量离线评测（情感分析任务）。运行方式：python scripts/eval_sentiment.py
 前置：已按 APIKey配置指南.md 配置好 LLM API Key。
 
 说明：

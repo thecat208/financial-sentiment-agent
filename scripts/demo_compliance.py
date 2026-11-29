@@ -1,5 +1,5 @@
 """
-安全与合规演示。运行方式：python scripts/run_compliance_demo.py
+安全与合规演示。运行方式：python scripts/demo_compliance.py
 
 展示四块能力：
 1. 敏感词过滤：输入拦截判定 + 正文打码

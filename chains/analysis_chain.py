@@ -26,7 +26,7 @@ from alert.rules import contains_risk_keyword
 
 logger = get_logger("chain.analysis")
 
-# 兜底结果的reason前缀。scripts/evaluate_phrasebank.py 靠它判断"这条是不是失败兜底"，
+# 兜底结果的reason前缀。scripts/eval_phrasebank.py 靠它判断"这条是不是失败兜底"，
 # 所以要改措辞的话，评测脚本里的判断要一起改，否则兜底会被当成正常预测计入准确率。
 FALLBACK_REASON_PREFIX = "LLM调用/解析失败"
 
@@ -138,7 +138,7 @@ def analyze_text_gated(text: str) -> dict:
     （用于关闭前置筛选做AB对比，衡量"轻量模型到底省了多少LLM调用"）。
 
     返回结构和 analyze_text() 完全一致，多一个 source 字段（"lightweight"或"llm"），
-    调用方不关心这个字段也不影响使用；scripts/evaluate_lightweight_prefilter.py
+    调用方不关心这个字段也不影响使用；scripts/eval_lightweight_prefilter.py
     用这个字段统计"轻量模型独立处理比例"。
     """
     if not settings.ENABLE_LIGHTWEIGHT_PREFILTER:

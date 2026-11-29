@@ -1,7 +1,7 @@
 """
 幻觉评测问题集（README问题③）。
 
-与 scripts/eval_corpus.py 的104篇语料配套：语料灌库后，用本问题集测试
+与 scripts/eval_retrieval_corpus.py 的104篇语料配套：语料灌库后，用本问题集测试
 RAG问答在"可回答/不可回答"两类问题上的幻觉行为。
 
 设计（评测方法论）：

@@ -12,10 +12,10 @@ QA链路并发基准测试（README问题①异步化改造验收）。
 eval_hallu_chroma，104篇语料，与幻觉评测同源）；不存在时自动从语料重建。
 
 运行（ctm_kg环境，项目根目录）：
-  python scripts/bench_concurrency.py                 # 默认并发5，QA路径
-  python scripts/bench_concurrency.py --concurrency 8 --rounds 2
-  python scripts/bench_concurrency.py --router        # 走意图路由路径(/query等价)
-  python scripts/bench_concurrency.py --smoke         # 快速冒烟：单请求对比两种模式
+  python scripts/bench_qa_concurrency.py                 # 默认并发5，QA路径
+  python scripts/bench_qa_concurrency.py --concurrency 8 --rounds 2
+  python scripts/bench_qa_concurrency.py --router        # 走意图路由路径(/query等价)
+  python scripts/bench_qa_concurrency.py --smoke         # 快速冒烟：单请求对比两种模式
 
 说明：
 - LLM调用约 2×并发数×轮数 次（生成+校验judge），费用可忽略；建议并发5~10

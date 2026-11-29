@@ -14,6 +14,10 @@ import os
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+# 测试隔离兜底：未显式指定 SQLITE_DB_PATH 时自动写临时库，防止误写真实主库
+import tempfile as _tempfile
+os.environ.setdefault("SQLITE_DB_PATH", os.path.join(_tempfile.mkdtemp(prefix="test_dimensions_db_"), "test.db"))
+
 from chains.analysis_chain import _finalize_result
 from core.taxonomy import EVENT_CATEGORIES, DIMENSIONS, normalize_event_type
 from storage.repository import insert_record, get_records_by_company, get_dimension_avg, get_event_type_distribution

@@ -15,7 +15,10 @@ import sqlite3
 import threading
 from contextlib import contextmanager
 
-DB_PATH = os.getenv("SQLITE_DB_PATH", "./data/sentiment.db")
+from config.paths import resolve_path
+
+# 相对值锚定项目根，避免随启动目录（api/、app/ 等）漂移出多份同名库
+DB_PATH = resolve_path("SQLITE_DB_PATH", "./data/sentiment.db")
 
 # 写锁忙等超时（毫秒）：写锁被其他连接占用时最多等多久。
 # 环境变量可覆盖，方便压测时调整观察锁行为。
