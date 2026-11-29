@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>金融舆情分析系统</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+<style>
+/* ================= 主题系统 =================
+   5套主题：gold-dark黑金(默认) / midnight-blue藏青 / terminal-green终端绿 /
+   ink-teal墨青 / light-paper研报白。全部颜色走CSS变量，body[data-theme]切换。 */
+:root, body[data-theme="gold-dark"]{
+  color-scheme:dark;
+  --bg:#0a0a0c; --panel:#141417; --panel2:#1b1b20; --nav-bg:#0d0d10; --nav-hover:#16161a;
+  --line:rgba(212,175,55,.22); --line-soft:#232328; --input-bg:#101013; --input-border:#2a2a30;
+  --accent:#d4af37; --accent-strong:#f2d57e; --accent-dim:#8a7a3a;
+  --text:#e9e4d6; --muted:#9a937f;
+  --up:#e05a52; --up-bg:rgba(224,90,82,.1); --up-bd:rgba(224,90,82,.5);
+  --down:#3fae6a; --down-bg:rgba(63,174,106,.1); --down-bd:rgba(63,174,106,.5);
+  --blue:#5b9bd5; --warn:#ffb454; --warn-bg:rgba(255,180,84,.1); --warn-bd:rgba(255,180,84,.5);
+  --acc-bg:rgba(212,175,55,.08);
+  --header-bg:linear-gradient(90deg,#0d0d10,#15130c 60%,#0d0d10);
+  --stat-bg:linear-gradient(180deg,#1a1810,#131316);
+  --btn-bg:linear-gradient(180deg,#232016,#171512);
+  --btn-primary-text:#141210;
+  --code-bg:#0c0c0f; --code-text:#cfc7ab;
+  --hover-row:rgba(212,175,55,.04); --th-bg:rgba(212,175,55,.05);
+  --chat-user-bg:linear-gradient(180deg,#2a2413,#1e1a0d); --chat-user-bd:rgba(212,175,55,.35);
+  --toast-bg:#1d1b12; --toast-color:#f2d57e; --toast-err-bg:#1d1212; --toast-err-color:#f0a09b;
+  --scroll:#2c2c33; --focus-ring:0 0 0 2px rgba(212,175,55,.12);
+}
+body[data-theme="midnight-blue"]{
+  color-scheme:dark;
+  --bg:#0b1120; --panel:#111a2e; --panel2:#16223a; --nav-bg:#0c1322; --nav-hover:#16203a;
+  --line:rgba(91,155,213,.25); --line-soft:#1f2c44; --input-bg:#0e1626; --input-border:#24334e;
+  --accent:#5b9bd5; --accent-strong:#8ab6e8; --accent-dim:#3a6a99;
+  --text:#dfe8f4; --muted:#8fa0b8;
+  --up:#e05a52; --up-bg:rgba(224,90,82,.1); --up-bd:rgba(224,90,82,.5);
+  --down:#3fae6a; --down-bg:rgba(63,174,106,.1); --down-bd:rgba(63,174,106,.5);
+  --blue:#5b9bd5; --warn:#ffb454; --warn-bg:rgba(255,180,84,.1); --warn-bd:rgba(255,180,84,.5);
+  --acc-bg:rgba(91,155,213,.1);
+  --header-bg:linear-gradient(90deg,#0c1322,#101c33 60%,#0c1322);
+  --stat-bg:linear-gradient(180deg,#142138,#111a2e);
+  --btn-bg:linear-gradient(180deg,#1c2c48,#15223a);
+  --btn-primary-text:#0b1120;
+  --code-bg:#0d1524; --code-text:#b9c8dd;
+  --hover-row:rgba(91,155,213,.06); --th-bg:rgba(91,155,213,.06);
+  --chat-user-bg:linear-gradient(180deg,#1a2c48,#14233c); --chat-user-bd:rgba(91,155,213,.35);
+  --toast-bg:#142138; --toast-color:#8ab6e8; --toast-err-bg:#241416; --toast-err-color:#f0a09b;
+  --scroll:#243352; --focus-ring:0 0 0 2px rgba(91,155,213,.15);
+}
+body[data-theme="terminal-green"]{
+  color-scheme:dark;
+  --bg:#0a0f0b; --panel:#0f1811; --panel2:#142016; --nav-bg:#0b120d; --nav-hover:#15221a;
+  --line:rgba(63,174,106,.25); --line-soft:#1d2b20; --input-bg:#0d150f; --input-border:#223528;
+  --accent:#3fae6a; --accent-strong:#7ee2a8; --accent-dim:#2c7a48;
+  --text:#d8e8dc; --muted:#86a08d;
+  --up:#e05a52; --up-bg:rgba(224,90,82,.1); --up-bd:rgba(224,90,82,.5);
+  --down:#3fae6a; --down-bg:rgba(63,174,106,.1); --down-bd:rgba(63,174,106,.5);
+  --blue:#5b9bd5; --warn:#ffb454; --warn-bg:rgba(255,180,84,.1); --warn-bd:rgba(255,180,84,.5);
+  --acc-bg:rgba(63,174,106,.1);
+  --header-bg:linear-gradient(90deg,#0b120d,#0f1a12 60%,#0b120d);
+  --stat-bg:linear-gradient(180deg,#12211a,#0f1811);
+  --btn-bg:linear-gradient(180deg,#16281d,#101c14);
+  --btn-primary-text:#0a0f0b;
+  --code-bg:#0c130e; --code-text:#a8d8b8;
+  --hover-row:rgba(63,174,106,.06); --th-bg:rgba(63,174,106,.06);
+  --chat-user-bg:linear-gradient(180deg,#152c1e,#101f15); --chat-user-bd:rgba(63,174,106,.35);
+  --toast-bg:#12211a; --toast-color:#7ee2a8; --toast-err-bg:#241416; --toast-err-color:#f0a09b;
+  --scroll:#1e3025; --focus-ring:0 0 0 2px rgba(63,174,106,.15);
+}
+body[data-theme="ink-teal"]{
+  color-scheme:dark;
+  --bg:#0c1315; --panel:#111e22; --panel2:#16282d; --nav-bg:#0d1518; --nav-hover:#17262b;
+  --line:rgba(79,179,169,.25); --line-soft:#1f3237; --input-bg:#0f1b1e; --input-border:#233b41;
+  --accent:#4fb3a9; --accent-strong:#8fd8cf; --accent-dim:#357d75;
+  --text:#ddebe9; --muted:#8ba4a0;
+  --up:#e05a52; --up-bg:rgba(224,90,82,.1); --up-bd:rgba(224,90,82,.5);
+  --down:#3fae6a; --down-bg:rgba(63,174,106,.1); --down-bd:rgba(63,174,106,.5);
+  --blue:#5b9bd5; --warn:#ffb454; --warn-bg:rgba(255,180,84,.1); --warn-bd:rgba(255,180,84,.5);
+  --acc-bg:rgba(79,179,169,.1);
+  --header-bg:linear-gradient(90deg,#0d1518,#10222a 60%,#0d1518);
+  --stat-bg:linear-gradient(180deg,#132830,#111e22);
+  --btn-bg:linear-gradient(180deg,#17323a,#12262c);
+  --btn-primary-text:#0c1315;
+  --code-bg:#0e191d; --code-text:#a8ccc6;
+  --hover-row:rgba(79,179,169,.06); --th-bg:rgba(79,179,169,.06);
+  --chat-user-bg:linear-gradient(180deg,#15333a,#112630); --chat-user-bd:rgba(79,179,169,.35);
+  --toast-bg:#132830; --toast-color:#8fd8cf; --toast-err-bg:#241416; --toast-err-color:#f0a09b;
+  --scroll:#22383e; --focus-ring:0 0 0 2px rgba(79,179,169,.15);
+}
+body[data-theme="light-paper"]{
+  color-scheme:light;
+  --bg:#f6f4ef; --panel:#ffffff; --panel2:#faf8f3; --nav-bg:#f0ece3; --nav-hover:#e8e2d4;
+  --line:rgba(150,120,40,.28); --line-soft:#e2ddd0; --input-bg:#ffffff; --input-border:#cfc8b8;
+  --accent:#a8862a; --accent-strong:#8a6d1f; --accent-dim:#c2a34e;
+  --text:#2b2a26; --muted:#7a7466;
+  --up:#c0392b; --up-bg:rgba(192,57,43,.08); --up-bd:rgba(192,57,43,.4);
+  --down:#2e8b57; --down-bg:rgba(46,139,87,.08); --down-bd:rgba(46,139,87,.4);
+  --blue:#3a76ad; --warn:#b06f0a; --warn-bg:rgba(176,111,10,.08); --warn-bd:rgba(176,111,10,.4);
+  --acc-bg:rgba(168,134,42,.1);
+  --header-bg:#ffffff;
+  --stat-bg:#faf8f2;
+  --btn-bg:linear-gradient(180deg,#f3eede,#e9e2cd);
+  --btn-primary-text:#ffffff;
+  --code-bg:#f4f1e8; --code-text:#4a4436;
+  --hover-row:rgba(168,134,42,.05); --th-bg:rgba(168,134,42,.06);
+  --chat-user-bg:#f3eddc; --chat-user-bd:rgba(168,134,42,.35);
+  --toast-bg:#ffffff; --toast-color:#6b5510; --toast-err-bg:#fdecec; --toast-err-color:#a03028;
+  --scroll:#cfc8b8; --focus-ring:0 0 0 2px rgba(168,134,42,.18);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:"Microsoft YaHei","PingFang SC",sans-serif;font-size:14px;min-height:100vh}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:var(--scroll);border-radius:4px}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ---------- header ---------- */
+header{display:flex;align-items:center;gap:14px;padding:14px 22px;border-bottom:1px solid var(--line);
+  background:var(--header-bg);position:sticky;top:0;z-index:50}
+.logo{width:34px;height:34px;border:1.5px solid var(--accent);border-radius:8px;display:flex;align-items:center;
+  justify-content:center;font-size:18px;color:var(--accent);background:var(--panel2)}
+h1{font-size:18px;font-weight:600;letter-spacing:1px;
+  background:linear-gradient(90deg,var(--accent-strong),var(--accent),var(--accent-dim));
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--muted);font-size:12px;margin-top:2px}
+.hspacer{flex:1}
+#healthDot{width:9px;height:9px;border-radius:50%;background:#666;display:inline-block;margin-right:6px;box-shadow:0 0 6px transparent}
+#healthDot.ok{background:var(--down);box-shadow:0 0 8px var(--down-bd)}
+#healthDot.bad{background:var(--up);box-shadow:0 0 8px var(--up-bd)}
+#healthText{color:var(--muted);font-size:12px}
+button{cursor:pointer;font-family:inherit}
+.btn{background:var(--btn-bg);color:var(--accent-strong);border:1px solid var(--line);
+  padding:8px 16px;border-radius:6px;font-size:13px;transition:.15s}
+.btn:hover{border-color:var(--accent);box-shadow:0 0 10px var(--acc-bg)}
+.btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.btn.primary{background:var(--accent);color:var(--btn-primary-text);font-weight:600;border-color:transparent}
+.btn.primary:hover{filter:brightness(1.1)}
+.btn.sm{padding:4px 10px;font-size:12px;border-radius:4px}
+.btn.danger{color:var(--up)}
+.btn.ghost{background:transparent}
+
+/* ---------- layout ---------- */
+.wrap{display:flex;min-height:calc(100vh - 63px)}
+nav{width:190px;flex-shrink:0;border-right:1px solid var(--line);padding:16px 10px;background:var(--nav-bg)}
+nav .nav-item{display:flex;align-items:center;gap:9px;padding:10px 12px;border-radius:7px;color:var(--muted);
+  cursor:pointer;margin-bottom:3px;font-size:13.5px;border:1px solid transparent;transition:.15s;user-select:none}
+nav .nav-item:hover{color:var(--text);background:var(--nav-hover)}
+nav .nav-item.active{color:var(--accent-strong);background:var(--acc-bg);border-color:var(--line)}
+nav .nav-item .ico{width:18px;text-align:center}
+nav .group{color:var(--muted);font-size:11px;margin:14px 12px 6px;letter-spacing:2px;opacity:.7}
+main{flex:1;padding:20px 24px;max-width:1200px}
+.panel{display:none}
+.panel.active{display:block;animation:fade .25s}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.panel h2{font-size:16px;color:var(--accent-strong);margin-bottom:4px;font-weight:600}
+.panel .desc{color:var(--muted);font-size:12.5px;margin-bottom:16px}
+
+/* ---------- components ---------- */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+.card h3{font-size:13.5px;color:var(--accent);margin-bottom:12px;font-weight:600;letter-spacing:.5px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:12px;color:var(--muted)}
+input,select,textarea{background:var(--input-bg);border:1px solid var(--input-border);color:var(--text);border-radius:6px;
+  padding:8px 10px;font-size:13px;font-family:inherit;outline:none;transition:.15s}
+input:focus,select:focus,textarea:focus{border-color:var(--accent-dim);box-shadow:var(--focus-ring)}
+textarea{resize:vertical}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{color:var(--accent);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);font-weight:600;
+  white-space:nowrap;background:var(--th-bg)}
+td{padding:8px 10px;border-bottom:1px solid var(--line-soft);vertical-align:top}
+tr:hover td{background:var(--hover-row)}
+.tag{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11.5px;border:1px solid}
+.tag.pos{color:var(--up);border-color:var(--up-bd);background:var(--up-bg)}
+.tag.neg{color:var(--down);border-color:var(--down-bd);background:var(--down-bg)}
+.tag.neu{color:var(--accent);border-color:var(--line);background:var(--acc-bg)}
+.tag.alert{color:var(--warn);border-color:var(--warn-bd);background:var(--warn-bg)}
+.muted{color:var(--muted)}
+.mono{font-family:Consolas,monospace;font-size:12px}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:var(--stat-bg);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.stat .v{font-size:26px;font-weight:700;color:var(--accent-strong)}
+.stat .k{font-size:12px;color:var(--muted);margin-top:4px}
+.chart{width:100%;height:340px}
+.empty{color:var(--muted);text-align:center;padding:30px 0;font-size:13px}
+details{margin-top:8px}
+summary{cursor:pointer;color:var(--muted);font-size:12px}
+summary:hover{color:var(--accent)}
+pre.json{background:var(--code-bg);border:1px solid var(--line-soft);border-radius:8px;padding:12px;font-size:12px;
+  overflow:auto;max-height:320px;color:var(--code-text);margin-top:8px}
+.toast-wrap{position:fixed;bottom:24px;right:24px;z-index:200;display:flex;flex-direction:column;gap:8px}
+.toast{background:var(--toast-bg);border:1px solid var(--accent-dim);color:var(--toast-color);padding:10px 16px;
+  border-radius:8px;font-size:13px;box-shadow:0 4px 20px rgba(0,0,0,.25);animation:fade .2s;max-width:420px}
+.toast.err{border-color:var(--up-bd);color:var(--toast-err-color);background:var(--toast-err-bg)}
+
+/* ---------- chat ---------- */
+.chat-box{display:flex;flex-direction:column;gap:12px;max-height:56vh;overflow-y:auto;padding:6px 2px;margin-bottom:12px}
+.msg{max-width:82%;padding:10px 14px;border-radius:10px;line-height:1.7;white-space:pre-wrap;word-break:break-word}
+.msg.user{align-self:flex-end;background:var(--chat-user-bg);border:1px solid var(--chat-user-bd)}
+.msg.bot{align-self:flex-start;background:var(--panel);border:1px solid var(--line-soft)}
+.msg .intent{display:inline-block;font-size:11px;color:var(--accent);border:1px solid var(--line);
+  border-radius:12px;padding:1px 8px;margin-bottom:6px}
+.chat-input{display:flex;gap:10px}
+.chat-input textarea{flex:1}
+.attach-chip{display:flex;align-items:center;gap:8px;background:var(--acc-bg);border:1px solid var(--line);
+  border-radius:8px;padding:8px 12px;font-size:12.5px}
+.attach-chip .meta{color:var(--muted)}
+.attach-chip .x{cursor:pointer;color:var(--muted);margin-left:auto;font-size:14px}
+.attach-chip .x:hover{color:var(--up)}
+
+/* ---------- modal（已弃用，连接设置并入「模型配置」页） ---------- */
+.disclaimer{color:var(--muted);font-size:12px;border-left:3px solid var(--accent-dim);padding:6px 10px;
+  background:var(--acc-bg);margin-top:10px;line-height:1.6}
+.kv{display:grid;grid-template-columns:130px 1fr;gap:6px 12px;font-size:13px}
+.kv .k{color:var(--muted)}
+.dimbar{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:12.5px}
+.dimbar .name{width:110px;color:var(--muted)}
+.dimbar .track{flex:1;height:8px;background:var(--line-soft);border-radius:4px;overflow:hidden}
+.dimbar .fill{height:100%;background:linear-gradient(90deg,var(--accent-dim),var(--accent-strong))}
+.report-md{white-space:pre-wrap;line-height:1.8;background:var(--code-bg);border:1px solid var(--line-soft);border-radius:8px;
+  padding:18px;font-size:13.5px;max-height:65vh;overflow:auto}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">◈</div>
+  <div>
+    <h1>金融舆情分析系统</h1>
+    <div class="sub">Financial Sentiment Analysis Console</div>
+  </div>
+  <div class="hspacer"></div>
+  <span id="healthText"><span id="healthDot"></span>未连接</span>
+  <button class="btn ghost" id="btnHealth" title="重新检测服务状态">⟳</button>
+  <select id="themeSelect" title="切换主题" style="width:130px"></select>
+</header>
+
+<div class="wrap">
+<nav id="nav">
+  <div class="group">对话</div>
+  <div class="nav-item active" data-tab="chat"><span class="ico">🧭</span>智能问答</div>
+  <div class="group">数据</div>
+  <div class="nav-item" data-tab="ingest"><span class="ico">📥</span>舆情提交</div>
+  <div class="nav-item" data-tab="company"><span class="ico">🏢</span>公司看板</div>
+  <div class="nav-item" data-tab="compare"><span class="ico">🆚</span>公司对比</div>
+  <div class="nav-item" data-tab="report"><span class="ico">📰</span>舆情日报</div>
+  <div class="group">分析</div>
+  <div class="nav-item" data-tab="alerts"><span class="ico">⚠️</span>预警看板</div>
+  <div class="nav-item" data-tab="market"><span class="ico">📈</span>行情联动</div>
+  <div class="nav-item" data-tab="industry"><span class="ico">🏭</span>行业热度</div>
+  <div class="nav-item" data-tab="usage"><span class="ico">📋</span>用量与审计</div>
+  <div class="group">系统</div>
+  <div class="nav-item" data-tab="model"><span class="ico">⚙️</span>系统配置</div>
+</nav>
+
+<main>
+  <!-- ============ 智能问答 ============ -->
+  <section class="panel active" id="panel-chat">
+    <h2>🧭 智能问答</h2>
+    <div class="desc">一句话提问，自动路由到问答 / 日报 / 预警统计；也可切换为直接 RAG 检索问答。支持多轮追问。</div>
+    <div class="card">
+      <div class="row" style="margin-bottom:10px">
+        <div class="field">
+          <label>问答模式</label>
+          <select id="chatMode">
+            <option value="query">智能入口（自动意图路由）</option>
+            <option value="qa">RAG 问答（跳过意图识别）</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>限定公司（仅RAG问答，可空）</label>
+          <input id="chatCompany" list="companyList" placeholder="如：贵州茅台" style="width:180px">
+        </div>
+        <div class="hspacer" style="flex:1"></div>
+        <span class="muted mono" id="sessionTag" style="align-self:center"></span>
+        <button class="btn sm" id="btnNewSession">新会话</button>
+        <button class="btn sm" id="btnClearChat">清空对话</button>
+      </div>
+      <div class="chat-box" id="chatBox">
+        <div class="msg bot">你好，我是金融舆情分析助手。试着问我：<b>“贵州茅台最近舆情怎么样？”</b> 或 <b>“近30天预警统计”</b>。</div>
+      </div>
+      <div id="chatAttachBar" style="display:none;margin-bottom:10px"></div>
+      <div class="chat-input">
+        <button class="btn" id="btnAttach" title="附加图片/音频/视频（自动OCR/ASR提取文字作为问答上下文）">📎</button>
+        <input type="file" id="chatFile" hidden
+          accept=".jpg,.jpeg,.png,.bmp,.webp,.mp4,.mov,.avi,.mkv,.mp3,.wav,.m4a,.flac,.ogg,.aac,.wma">
+        <textarea id="chatInput" rows="2" placeholder="输入问题，Enter 发送，Shift+Enter 换行；可点 📎 附加图片/音频/视频"></textarea>
+        <button class="btn primary" id="btnSend">发送</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 舆情提交 ============ -->
+  <section class="panel" id="panel-ingest">
+    <h2>📥 舆情数据提交</h2>
+    <div class="card">
+      <div class="field" style="margin-bottom:12px">
+        <label>原始文本 *</label>
+        <textarea id="ingText" rows="4" placeholder="粘贴新闻 / 公告 / 研报 / 社媒文本……"></textarea>
+      </div>
+      <div class="row" style="margin-bottom:12px">
+        <div class="field">
+          <label>来源信息</label>
+          <div style="display:inline-flex;border:1px solid var(--input-border);border-radius:8px;overflow:hidden;height:36px">
+            <button type="button" id="ingModeAuto" style="padding:0 14px;font-size:12.5px;border:none;cursor:pointer;background:var(--acc-bg);color:var(--accent-strong)">自动识别</button>
+            <button type="button" id="ingModeManual" style="padding:0 14px;font-size:12.5px;border:none;border-left:1px solid var(--input-border);cursor:pointer;background:transparent;color:var(--muted)">手动输入</button>
+          </div>
+          <div id="ingAutoInfo" style="font-size:12.5px;line-height:1.7;padding-top:6px;color:var(--accent-strong)"></div>
+        </div>
+        <div class="field">
+          <label>处理方式</label>
+          <select id="ingAsync">
+            <option value="false">同步等待分析结果</option>
+            <option value="true">异步提交（返回任务ID）</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>多模态文件（可选：图片/音频/视频）</label>
+          <div style="display:flex;gap:8px;align-items:center">
+            <input type="file" id="ingFile" hidden
+              accept=".jpg,.jpeg,.png,.bmp,.webp,.mp4,.mov,.avi,.mkv,.mp3,.wav,.m4a,.flac,.ogg,.aac,.wma">
+            <button type="button" class="btn" id="btnPickFile" style="padding:8px 12px;height:36px">📎 选择文件</button>
+            <span id="ingFileName" class="muted" style="font-size:12.5px">未选择文件</span>
+            <span id="ingFileClear" style="display:none;cursor:pointer;color:var(--muted);font-size:14px" title="清除">✕</span>
+          </div>
+        </div>
+      </div>
+      <div class="row" id="ingManualFields" style="display:none;margin-bottom:12px">
+        <div class="field"><label>来源名称</label><input id="ingSource" value="Web控制台" style="width:200px"></div>
+        <div class="field"><label>日期（空=今天）</label><input id="ingDate" type="date"></div>
+        <div class="field">
+          <label>来源类型</label>
+          <select id="ingType">
+            <option value="">新闻资讯（默认）</option><option>机构公告</option>
+            <option>研报</option><option>社交媒体</option><option>其他</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn primary" id="btnIngest">提交分析</button>
+    </div>
+    <div class="card" id="ingResultCard" style="display:none">
+      <h3>分析结果</h3>
+      <div id="ingResult"></div>
+    </div>
+  </section>
+
+  <!-- ============ 公司看板 ============ -->
+  <section class="panel" id="panel-company">
+    <h2>🏢 公司舆情看板</h2>
+    <div class="desc">查看单家公司的情感趋势、多维度评分、事件类型分布与原始舆情记录。</div>
+    <div class="card">
+      <div class="row">
+        <div class="field"><label>公司</label><input id="cpCompany" list="companyList" placeholder="选择或输入公司名" style="width:200px"></div>
+        <div class="field"><label>近 N 天</label><input id="cpDays" type="number" value="30" min="1" max="365" style="width:90px"></div>
+        <button class="btn primary" id="btnCompany">查询</button>
+        <div class="hspacer" style="flex:1"></div>
+        <datalist id="companyList"></datalist>
+      </div>
+    </div>
+    <div id="cpBody" style="display:none">
+      <div class="stat-grid" id="cpStats"></div>
+      <div class="card"><h3>每日情感趋势（柱=舆情条数，线=情感均分）</h3><div class="chart" id="cpTrendChart"></div></div>
+      <div class="row" style="align-items:stretch">
+        <div class="card" style="flex:1;min-width:340px"><h3>多维度情感均值</h3><div class="chart" id="cpDimChart"></div><div id="cpDimBars"></div></div>
+        <div class="card" style="flex:1;min-width:340px"><h3>事件类型分布</h3><div class="chart" id="cpEventChart"></div></div>
+      </div>
+      <div class="card"><h3>原始舆情记录</h3><div id="cpRecords"></div></div>
+    </div>
+  </section>
+
+  <!-- ============ 公司对比 ============ -->
+  <section class="panel" id="panel-compare">
+    <h2>🆚 多公司情感对比</h2>
+    <div class="desc">对比 2-5 家公司近 N 天的情感均值走势。</div>
+    <div class="card">
+      <div class="row">
+        <div class="field"><label>公司列表（逗号分隔，2-5家）</label>
+          <input id="cmpCompanies" placeholder="贵州茅台, 宁德时代, 比亚迪" style="width:360px"></div>
+        <div class="field"><label>近 N 天</label><input id="cmpDays" type="number" value="30" min="1" max="365" style="width:90px"></div>
+        <button class="btn primary" id="btnCompare">对比</button>
+      </div>
+    </div>
+    <div class="card" id="cmpCard" style="display:none"><h3>情感均分走势对比</h3><div class="chart" id="cmpChart"></div><div id="cmpExtra"></div></div>
+  </section>
+
+  <!-- ============ 舆情日报 ============ -->
+  <section class="panel" id="panel-report">
+    <h2>📰 舆情日报</h2>
+    <div class="desc">按日生成舆情日报（含各公司LLM小结）。不传日期则取最新一天有数据的日期。</div>
+    <div class="card">
+      <div class="row">
+        <div class="field"><label>日期</label><input id="rpDate" type="date"></div>
+        <button class="btn primary" id="btnReport">生成 / 查看</button>
+        <button class="btn" id="btnExportXlsx" disabled>导出 Excel</button>
+        <button class="btn" id="btnExportPdf" disabled>导出 PDF</button>
+      </div>
+    </div>
+    <div class="card" id="rpStatsCard" style="display:none"><h3>当日公司统计</h3><div id="rpStats"></div></div>
+    <div class="card" id="rpCard" style="display:none"><h3>日报正文</h3><div class="report-md" id="rpText"></div></div>
+  </section>
+
+  <!-- ============ 预警看板 ============ -->
+  <section class="panel" id="panel-alerts">
+    <h2>⚠️ 预警看板</h2>
+    <div class="desc">预警统计与明细，支持人工复核（标记属实 / 误报，自动记审计日志）。</div>
+    <div class="card">
+      <div class="row">
+        <div class="field"><label>近 N 天</label><input id="alDays" type="number" value="30" min="1" max="365" style="width:90px"></div>
+        <div class="field">
+          <label>范围</label>
+          <select id="alScope"><option value="true">仅触发了预警的记录</option><option value="false">全部记录</option></select>
+        </div>
+        <button class="btn primary" id="btnAlerts">刷新</button>
+      </div>
+    </div>
+    <div class="stat-grid" id="alStats"></div>
+    <div class="card"><h3>预警记录明细</h3><div id="alRecords"></div></div>
+  </section>
+
+  <!-- ============ 行情联动 ============ -->
+  <section class="panel" id="panel-market">
+    <h2>📈 舆情-行情联动</h2>
+    <div class="desc">情感趋势与股价走势叠加、相关系数，以及预警信号回测。仅供研究参考，不构成投资建议。</div>
+    <div class="card">
+      <h3>情感 × 股价叠加</h3>
+      <div class="row">
+        <div class="field"><label>公司</label><input id="mkCompany" list="companyList" placeholder="公司名称" style="width:180px"></div>
+        <div class="field"><label>近 N 天</label><input id="mkDays" type="number" value="30" min="1" max="365" style="width:90px"></div>
+        <button class="btn primary" id="btnOverlay">查看叠加</button>
+      </div>
+      <div id="mkInfo" class="muted" style="margin:10px 0;font-size:12.5px"></div>
+      <div class="chart" id="mkOverlayChart" style="display:none"></div>
+      <div class="disclaimer" id="mkDisclaimer" style="display:none"></div>
+    </div>
+    <div class="card">
+      <h3>预警信号回测（持有N个交易日后的涨跌幅统计）</h3>
+      <div class="row">
+        <div class="field"><label>公司（空=全部）</label><input id="btCompany" list="companyList" style="width:160px"></div>
+        <div class="field"><label>回看天数</label><input id="btDays" type="number" value="90" min="1" max="730" style="width:90px"></div>
+        <div class="field"><label>持有交易日（空=默认）</label><input id="btHold" type="number" placeholder="如 5" style="width:120px"></div>
+        <div class="field">
+          <label>信号范围</label>
+          <select id="btScope"><option value="triggered">全部触发</option><option value="valid_only">仅复核属实</option></select>
+        </div>
+        <button class="btn primary" id="btnBacktest">运行回测</button>
+      </div>
+      <div id="btResult" style="margin-top:14px"></div>
+    </div>
+  </section>
+
+  <!-- ============ 行业热度 ============ -->
+  <section class="panel" id="panel-industry">
+    <h2>🏭 行业舆情热度榜</h2>
+    <div class="desc">按行业聚合舆情量与平均情感分排行。</div>
+    <div class="card">
+      <div class="row">
+        <div class="field"><label>近 N 天</label><input id="indDays" type="number" value="7" min="1" max="365" style="width:90px"></div>
+        <button class="btn primary" id="btnIndustry">刷新</button>
+      </div>
+    </div>
+    <div class="card"><div id="indTable"></div></div>
+  </section>
+
+  <!-- ============ 用量与审计 ============ -->
+  <section class="panel" id="panel-usage">
+    <h2>📋 用量与审计</h2>
+    <div class="desc">LLM 调用 / Token 消耗 / API 调用次数统计，以及操作审计日志。</div>
+    <div class="card">
+      <div class="row">
+        <div class="field"><label>近 N 天</label><input id="usDays" type="number" value="30" min="1" max="365" style="width:90px"></div>
+        <div class="field"><label>审计动作过滤（可空）</label><input id="usAction" placeholder="如 alert_manual_override" style="width:220px"></div>
+        <button class="btn primary" id="btnUsage">刷新</button>
+      </div>
+    </div>
+    <div class="stat-grid" id="usStats"></div>
+    <div class="card"><h3>用量明细</h3><div id="usDetail"></div></div>
+    <div class="card"><h3>审计日志</h3><div id="usAudit"></div></div>
+  </section>
+
+  <!-- ============ 系统配置 ============ -->
+  <section class="panel" id="panel-model">
+    <h2>⚙️ 系统配置</h2>
+    <div class="desc">基于 .env.example 模板填写，保存后生成 .env.new 文件（不改动当前服务和现有 .env）。</div>
+
+    <div class="card">
+      <h3>Web 控制台连接设置（本浏览器调用 API 用）</h3>
+      <div class="row">
+        <div class="field" style="flex:1;min-width:260px"><label>API 地址（空=当前页面同源）</label>
+          <input id="setBase" placeholder="http://localhost:8000"></div>
+        <div class="field" style="flex:1;min-width:240px"><label>X-API-Key（服务端未配置API_KEY时可留空）</label>
+          <input id="setKey" placeholder="API Key"></div>
+        <div class="field"><label>X-Tenant-Id（默认 default）</label>
+          <input id="setTenant" placeholder="default" style="width:150px"></div>
+        <button class="btn" id="btnConnSave">保存连接设置</button>
+      </div>
+    </div>
+
+    <div id="sysGroups"><div class="card"><div class="empty">加载中…</div></div></div>
+  </section>
+</main>
+</div>
+
+<div class="toast-wrap" id="toasts"></div>
+
+<script>
+/* ================= 基础工具 ================= */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = v => v==null ? '' : String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = v => v==null ? '—' : (typeof v === 'number' ? (Number.isInteger(v)?v:v.toFixed(3)) : v);
+const pct = v => v==null ? '—' : (v*100).toFixed(1)+'%';
+
+function toast(msg, isErr){
+  const t = document.createElement('div');
+  t.className = 'toast' + (isErr ? ' err' : '');
+  t.textContent = msg;
+  $('#toasts').appendChild(t);
+  setTimeout(()=>t.remove(), isErr?6000:3200);
+}
+
+const cfg = {
+  get base(){ return (localStorage.getItem('ui_base')||'').replace(/\/+$/,''); },
+  get key(){ return localStorage.getItem('ui_key')||''; },
+  get tenant(){ return localStorage.getItem('ui_tenant')||''; },
+  get session(){ return localStorage.getItem('ui_session')||''; },
+  set session(v){ localStorage.setItem('ui_session', v); },
+};
+function headers(){ const h={}; if(cfg.key) h['X-API-Key']=cfg.key; if(cfg.tenant) h['X-Tenant-Id']=cfg.tenant; return h; }
+
+async function api(path, {method='GET', body=null, silent=false} = {}){
+  const opt = {method, headers: headers()};
+  if(body !== null){
+    if(body instanceof FormData){ opt.body = body; }  // 文件上传：浏览器自动设multipart边界
+    else { opt.headers['Content-Type']='application/json'; opt.body = JSON.stringify(body); }
+  }
+  let res;
+  try{ res = await fetch(cfg.base + path, opt); }
+  catch(e){ if(!silent) toast('网络请求失败：'+e.message, true); throw e; }
+  if(!res.ok){
+    let detail = res.status + ' ' + res.statusText;
+    try{ const j = await res.json(); if(j.detail) detail = typeof j.detail==='string'?j.detail:JSON.stringify(j.detail); }catch(e){}
+    if(!silent) toast('请求失败：'+detail, true);
+    throw new Error(detail);
+  }
+  return res.json();
+}
+
+/* 通用表格：rows 为对象数组，cols 可指定 [{key,label,render}] */
+function renderTable(container, rows, cols){
+  if(!rows || !rows.length){ container.innerHTML = '<div class="empty">暂无数据</div>'; return; }
+  cols = cols || Object.keys(rows[0]).map(k=>({key:k,label:k}));
+  let html = '<div style="overflow:auto"><table><thead><tr>' +
+    cols.map(c=>`<th>${esc(c.label)}</th>`).join('') + '</tr></thead><tbody>';
+  for(const r of rows){
+    html += '<tr>' + cols.map(c=>{
+      let v = c.render ? c.render(r[c.key], r) : r[c.key];
+      return `<td>${v==null?'<span class="muted">—</span>':v}</td>`;
+    }).join('') + '</tr>';
+  }
+  container.innerHTML = html + '</tbody></table></div>';
+}
+function sentimentTag(label){
+  if(label==null) return '<span class="muted">—</span>';
+  const cls = label==='正面'?'pos':(label==='负面'?'neg':'neu');
+  return `<span class="tag ${cls}">${esc(label)}</span>`;
+}
+function alertTag(v){
+  if(v==null||v===0) return '<span class="muted">否</span>';
+  return '<span class="tag alert">触发</span>';
+}
+function trunc(v,n=60){ if(v==null) return null; v=String(v); return v.length>n? v.slice(0,n)+'…':v; }
+
+/* ================= ECharts ================= */
+const CHARTS = {};
+function chart(id){
+  if(typeof echarts === 'undefined'){ $('#'+id).innerHTML='<div class="empty">图表库(ECharts)加载失败，请检查网络或使用本地echarts</div>'; return null; }
+  if(!CHARTS[id]) CHARTS[id] = echarts.init($('#'+id));
+  CHARTS[id].resize();
+  return CHARTS[id];
+}
+window.addEventListener('resize', ()=>Object.values(CHARTS).forEach(c=>c.resize()));
+const AX = {axisLine:{lineStyle:{color:'#3a3a42'}}, axisLabel:{color:'#9a937f'}, splitLine:{lineStyle:{color:'#232328'}}};
+const GOLD_LINE = {color:'#f2d57e', width:2};
+function legendExtra(){ return {textStyle:{color:'#c9bfa4'}}; }
+
+/* ---------- 主题系统：5套主题，切换时CSS变量即时生效 + 已渲染图表按新配色重绘 ---------- */
+const THEME_LIST = [
+  {id:'gold-dark',      name:'黑金（默认）'},
+  {id:'midnight-blue',  name:'藏青 · 机构蓝'},
+  {id:'terminal-green', name:'终端绿'},
+  {id:'ink-teal',       name:'墨青'},
+  {id:'light-paper',    name:'研报白（浅色）'},
+];
+const THEMES = {
+  'gold-dark':      {accent:'#f2d57e', accentBar:'rgba(212,175,55,.55)', accentSolid:'#d4af37',
+                     blue:'#5b9bd5', blueArea:'rgba(91,155,213,.08)',
+                     up:'#e05a52', upBar:'rgba(224,90,82,.6)', down:'#3fae6a', downBar:'rgba(63,174,106,.55)', downBarSolid:'rgba(63,174,106,.6)',
+                     axis:'#3a3a42', label:'#9a937f', split:'#232328', legend:'#c9bfa4',
+                     palette:['#f2d57e','#5b9bd5','#e05a52','#3fae6a','#b48ead']},
+  'midnight-blue':  {accent:'#8ab6e8', accentBar:'rgba(91,155,213,.55)', accentSolid:'#5b9bd5',
+                     blue:'#5b9bd5', blueArea:'rgba(91,155,213,.08)',
+                     up:'#e05a52', upBar:'rgba(224,90,82,.6)', down:'#3fae6a', downBar:'rgba(63,174,106,.55)', downBarSolid:'rgba(63,174,106,.6)',
+                     axis:'#2e415f', label:'#8fa0b8', split:'#1f2c44', legend:'#b9c8dd',
+                     palette:['#8ab6e8','#e0b15e','#e05a52','#3fae6a','#b48ead']},
+  'terminal-green': {accent:'#7ee2a8', accentBar:'rgba(63,174,106,.5)', accentSolid:'#3fae6a',
+                     blue:'#5b9bd5', blueArea:'rgba(91,155,213,.08)',
+                     up:'#e05a52', upBar:'rgba(224,90,82,.6)', down:'#3fae6a', downBar:'rgba(63,174,106,.45)', downBarSolid:'rgba(63,174,106,.6)',
+                     axis:'#2a4030', label:'#86a08d', split:'#1d2b20', legend:'#a8d8b8',
+                     palette:['#7ee2a8','#5b9bd5','#e05a52','#e0b15e','#b48ead']},
+  'ink-teal':       {accent:'#8fd8cf', accentBar:'rgba(79,179,169,.55)', accentSolid:'#4fb3a9',
+                     blue:'#5b9bd5', blueArea:'rgba(91,155,213,.08)',
+                     up:'#e05a52', upBar:'rgba(224,90,82,.6)', down:'#3fae6a', downBar:'rgba(63,174,106,.55)', downBarSolid:'rgba(63,174,106,.6)',
+                     axis:'#2a4448', label:'#8ba4a0', split:'#1f3237', legend:'#a8ccc6',
+                     palette:['#8fd8cf','#5b9bd5','#e05a52','#e0b15e','#b48ead']},
+  'light-paper':    {accent:'#8a6d1f', accentBar:'rgba(168,134,42,.5)', accentSolid:'#a8862a',
+                     blue:'#3a76ad', blueArea:'rgba(58,118,173,.08)',
+                     up:'#c0392b', upBar:'rgba(192,57,43,.55)', down:'#2e8b57', downBar:'rgba(46,139,87,.5)', downBarSolid:'rgba(46,139,87,.5)',
+                     axis:'#b9b2a0', label:'#7a7466', split:'#e6e1d4', legend:'#5f594c',
+                     palette:['#8a6d1f','#3a76ad','#c0392b','#2e8b57','#7d5a9e']},
+};
+let T = THEMES['gold-dark'];
+let lastCp=null, lastCmp=null, lastOverlay=null, lastBt=null;
+function rerenderCharts(){
+  if(typeof echarts === 'undefined') return;
+  AX.axisLine.lineStyle.color=T.axis; AX.axisLabel.color=T.label; AX.splitLine.lineStyle.color=T.split;
+  GOLD_LINE.color=T.accent;
+  if(lastCp){ renderCpTrend(); renderCpDims(); renderCpEvents(); }
+  if(lastCmp) renderCmp();
+  if(lastOverlay) renderOverlay();
+  if(lastBt) renderBtDetails();
+  Object.values(CHARTS).forEach(c=>c.resize());
+}
+function applyTheme(name){
+  if(!THEMES[name]) name = 'gold-dark';
+  localStorage.setItem('ui_theme', name);
+  document.body.dataset.theme = name;
+  T = THEMES[name];
+  rerenderCharts();
+}
+$('#themeSelect').innerHTML = THEME_LIST.map(t=>`<option value="${t.id}">${t.name}</option>`).join('');
+$('#themeSelect').value = localStorage.getItem('ui_theme') || 'gold-dark';
+$('#themeSelect').addEventListener('change', e=>applyTheme(e.target.value));
+applyTheme($('#themeSelect').value);
+
+/* ---------- 公司看板图表（抽成函数，主题切换时可按缓存数据重绘） ---------- */
+function renderCpTrend(){
+  if(!lastCp) return;
+  const c = chart('cpTrendChart'); if(!c) return;
+  const {trend} = lastCp;
+  c.setOption({
+    tooltip:{trigger:'axis'}, legend:{...legendExtra(), top:0},
+    grid:{left:50,right:50,top:36,bottom:30},
+    xAxis:{type:'category',data:trend.map(t=>t.date),...AX},
+    yAxis:[
+      {type:'value',name:'条数',...AX},
+      {type:'value',name:'情感分',min:-1,max:1,...AX, splitLine:{show:false}},
+    ],
+    series:[
+      {name:'舆情条数',type:'bar',data:trend.map(t=>t.cnt),itemStyle:{color:T.accentBar}},
+      {name:'负面条数',type:'bar',data:trend.map(t=>t.negative_cnt),itemStyle:{color:T.downBar}},
+      {name:'情感均分',type:'line',yAxisIndex:1,data:trend.map(t=>t.avg_score),lineStyle:GOLD_LINE,itemStyle:{color:T.accent}},
+    ]}, true);
+}
+function renderCpDims(){
+  if(!lastCp) return;
+  const c = chart('cpDimChart'); if(!c) return;
+  const dimsKeys = Object.keys(lastCp.dims).filter(k=>lastCp.dims[k]!=null);
+  $('#cpDimBars').style.display='none';
+  c.setOption({
+    tooltip:{}, grid:{left:120,right:40,top:16,bottom:30},
+    xAxis:{type:'value',min:-1,max:1,...AX},
+    yAxis:{type:'category',data:dimsKeys,...AX},
+    series:[{type:'bar',data:dimsKeys.map(k=>lastCp.dims[k]),
+      itemStyle:{color:p=>p.value>=0?T.accentSolid:T.down}}]
+  }, true);
+}
+function renderCpEvents(){
+  if(!lastCp) return;
+  const c = chart('cpEventChart'); if(!c) return;
+  c.setOption({
+    tooltip:{trigger:'item'},
+    legend:{type:'scroll',orient:'vertical',right:0,top:10,...legendExtra()},
+    series:[{type:'pie',radius:['38%','66%'],center:['38%','50%'],
+      data:lastCp.events.map(e=>({name:e.event_type||'未分类',value:e.cnt})),
+      label:{color:T.legend}}]
+  }, true);
+}
+function renderCmp(){
+  if(!lastCmp) return;
+  const c = chart('cmpChart'); if(!c) return;
+  const dates = [...new Set(Object.values(lastCmp.series).flat().map(p=>p.date))].sort();
+  c.setOption({
+    tooltip:{trigger:'axis'}, legend:{...legendExtra(),top:0},
+    grid:{left:50,right:30,top:36,bottom:30},
+    xAxis:{type:'category',data:dates,...AX},
+    yAxis:{type:'value',name:'情感均分',min:-1,max:1,...AX},
+    series: Object.entries(lastCmp.series).map(([name,pts],i)=>({
+      name, type:'line', connectNulls:true,
+      data: dates.map(d=>{const p=pts.find(x=>x.date===d); return p?p.avg_score:null;}),
+      lineStyle:{color:T.palette[i%5],width:2}, itemStyle:{color:T.palette[i%5]},
+    }))}, true);
+}
+function renderOverlay(){
+  if(!lastOverlay) return;
+  const c = chart('mkOverlayChart'); if(!c) return;
+  const pts = lastOverlay.points||[];
+  $('#mkOverlayChart').style.display='block';
+  if(pts.length){
+    c.setOption({
+      tooltip:{trigger:'axis'}, legend:{...legendExtra(),top:0},
+      grid:{left:55,right:55,top:36,bottom:30},
+      xAxis:{type:'category',data:pts.map(p=>p.date),...AX},
+      yAxis:[
+        {type:'value',name:'收盘价',scale:true,...AX},
+        {type:'value',name:'情感分',min:-1,max:1,...AX,splitLine:{show:false}},
+      ],
+      series:[
+        {name:'收盘价',type:'line',data:pts.map(p=>p.close),connectNulls:true,
+         lineStyle:{color:T.blue,width:2},itemStyle:{color:T.blue},
+         areaStyle:{color:T.blueArea}},
+        {name:'情感均分',type:'line',yAxisIndex:1,data:pts.map(p=>p.avg_score),connectNulls:true,
+         lineStyle:GOLD_LINE,itemStyle:{color:T.accent}},
+        {name:'当日涨跌幅%',type:'bar',yAxisIndex:1,data:pts.map(p=>p.pct_change==null?null:+(p.pct_change*100).toFixed(2)),
+         itemStyle:{color:p=>p.value>=0?T.upBar:T.downBarSolid}},
+      ]}, true);
+  }else{
+    c.setOption({title:{text:'该区间无可叠加数据',textStyle:{color:T.label,fontSize:14},left:'center',top:'middle'}},true);
+  }
+}
+function renderBtDetails(){
+  if(!lastBt) return;
+  renderTable($('#btDetails'), lastBt.details||[], [
+    {key:'date',label:'预警日'},{key:'company',label:'公司'},
+    {key:'entry_close',label:'入场收盘',render:fmt},
+    {key:'exit_close',label:'出场收盘',render:fmt},
+    {key:'return_pct',label:'区间涨跌幅',render:v=>v==null?'—':`<span style="color:${v>=0?T.up:T.down}">${(+v).toFixed(2)}%</span>`},
+  ]);
+}
+
+/* ================= Tab 切换 ================= */
+$$('#nav .nav-item').forEach(item=>{
+  item.onclick = ()=>{
+    $$('#nav .nav-item').forEach(i=>i.classList.remove('active'));
+    item.classList.add('active');
+    $$('.panel').forEach(p=>p.classList.remove('active'));
+    $('#panel-'+item.dataset.tab).classList.add('active');
+    if(item.dataset.tab==='company') loadCompanies();
+    if(item.dataset.tab==='model') loadModelConfig();
+    setTimeout(()=>Object.values(CHARTS).forEach(c=>c.resize()), 60);
+  };
+});
+
+/* ================= 健康检查 & 设置 ================= */
+async function checkHealth(){
+  const dot=$('#healthDot'), txt=$('#healthText');
+  txt.innerHTML='<span id="healthDot"></span>检测中…'; dot.className='';
+  try{
+    await api('/health',{silent:true});
+    const d=$('#healthDot'); d.className='ok'; txt.innerHTML=''; txt.append('服务正常'); txt.prepend(d);
+  }catch(e){
+    const d=$('#healthDot'); d.className='bad'; txt.innerHTML=''; txt.append('无法连接'); txt.prepend(d);
+  }
+}
+$('#btnHealth').onclick = checkHealth;
+/* 连接设置（本浏览器localStorage，控制台调API用，与后端LLM配置无关）。
+   入口在「模型配置」页顶部的连接设置卡片，顶栏不再放设置按钮。 */
+function fillConnForm(){
+  $('#setBase').value = cfg.base; $('#setKey').value = cfg.key; $('#setTenant').value = cfg.tenant;
+}
+$('#btnConnSave').onclick = ()=>{
+  localStorage.setItem('ui_base', $('#setBase').value.trim());
+  localStorage.setItem('ui_key', $('#setKey').value.trim());
+  localStorage.setItem('ui_tenant', $('#setTenant').value.trim());
+  toast('连接设置已保存'); checkHealth();
+};
+
+/* ================= 公司下拉数据 ================= */
+let COMPANIES = [];
+async function loadCompanies(){
+  try{
+    const r = await api('/api/v1/companies');
+    COMPANIES = r.companies || [];
+    $('#companyList').innerHTML = COMPANIES.map(c=>`<option value="${esc(c)}">`).join('');
+  }catch(e){}
+}
+function requireCompany(v){
+  if(!v){ toast('请先填写公司名称', true); return false; }
+  return true;
+}
+
+/* ================= 智能问答 ================= */
+function chatMsg(role, html){
+  const d = document.createElement('div');
+  d.className = 'msg ' + role;
+  d.innerHTML = html;
+  $('#chatBox').appendChild(d);
+  $('#chatBox').scrollTop = $('#chatBox').scrollHeight;
+  return d;
+}
+function newSession(){ cfg.session = 'web-' + Date.now().toString(36) + Math.random().toString(36).slice(2,7); $('#sessionTag').textContent = '会话: '+cfg.session; }
+$('#btnNewSession').onclick = ()=>{ newSession(); toast('已开启新会话'); };
+$('#btnClearChat').onclick = ()=>{
+  $('#chatBox').innerHTML = '<div class="msg bot">对话已清空。有什么想了解的？</div>';
+};
+async function sendChat(){
+  const q = $('#chatInput').value.trim();
+  if(!q && !chatAttach) return;
+  if(attachBusy){ toast('附件还在提取中，请稍候', true); return; }
+  $('#chatInput').value = '';
+  const attach = chatAttach;
+  clearChatAttach();
+  // 展示：附件徽标 + 用户问题（附件全文不刷屏，只显示徽标）
+  chatMsg('user', (attach?`<span class="intent">📎 ${esc(attach.name)}</span><br>`:'') + esc(q||'请根据附件内容进行分析'));
+  const mode = $('#chatMode').value;
+  // 发给后端：附件提取文本作为上下文拼在问题前，走既有问答/意图路由流程
+  const finalQuery = attach
+    ? `[用户附加了${MT_NAMES[attach.media_type]||'媒体文件'}「${attach.name}」，已提取其文字内容如下]\n${attach.raw_text}\n\n[问题]\n${q||'请根据以上内容进行分析'}`
+    : q;
+  const placeholder = chatMsg('bot','<span class="muted">思考中…</span>');
+  $('#btnSend').disabled = true;
+  try{
+    let r;
+    if(mode==='query'){
+      r = await api('/api/v1/query',{method:'POST',body:{query:finalQuery, session_id:cfg.session}});
+    }else{
+      const company = $('#chatCompany').value.trim() || null;
+      r = await api('/api/v1/qa',{method:'POST',body:{query:finalQuery, company, session_id:cfg.session}});
+    }
+    let html = '';
+    if(r.intent) html += `<span class="intent">意图: ${esc(r.intent)}</span><br>`;
+    html += esc(r.text || '（无返回文本）');
+    if(r.payload && Object.keys(r.payload).length)
+      html += `<details><summary>查看原始数据 payload</summary><pre class="json">${esc(JSON.stringify(r.payload,null,2))}</pre></details>`;
+    placeholder.innerHTML = html;
+  }catch(e){
+    placeholder.innerHTML = '<span style="color:var(--up)">请求失败：'+esc(e.message)+'</span>';
+  }finally{
+    $('#btnSend').disabled = false;
+    $('#chatInput').focus();
+  }
+}
+$('#btnSend').onclick = sendChat;
+$('#chatInput').addEventListener('keydown', e=>{
+  if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); sendChat(); }
+});
+
+/* ---------- 智能问答：多模态附件（图片/音频/视频 → OCR/ASR提取文字 → 拼进问题上下文） ---------- */
+const MT_NAMES = {image:'图片·OCR', video:'视频·ASR+关键帧OCR', audio:'音频·ASR', text:'文本'};
+let chatAttach = null;   // {name, media_type, raw_text}
+let attachBusy = false;  // 提取进行中时禁止发送，避免丢附件
+
+$('#btnAttach').onclick = ()=>$('#chatFile').click();
+$('#chatFile').addEventListener('change', async ()=>{
+  const file = $('#chatFile').files[0];
+  $('#chatFile').value = '';
+  if(!file) return;
+  if(file.size > 200*1024*1024){ toast('文件超过200MB上限', true); return; }
+  attachBusy = true;
+  const bar = $('#chatAttachBar');
+  bar.style.display = 'block';
+  bar.innerHTML = `<div class="attach-chip"><span>📎 ${esc(file.name)}</span>
+    <span class="meta">${MT_NAMES.text} · 提取中，音视频可能需要较长时间…</span></div>`;
+  try{
+    const fd = new FormData();
+    fd.append('file', file);
+    const r = await api('/api/v1/multimodal/extract',{method:'POST', body:fd});
+    if(r.empty){
+      bar.innerHTML = `<div class="attach-chip"><span>📎 ${esc(file.name)}</span>
+        <span class="meta" style="color:var(--up)">提取失败：${esc(r.reason||'未提取到文字')}</span>
+        <span class="x" onclick="clearChatAttach()">✕</span></div>`;
+      chatAttach = null;
+      toast('附件内容提取失败', true);
+      return;
+    }
+    chatAttach = {name: file.name, media_type: r.media_type, raw_text: r.raw_text};
+    bar.innerHTML = `<div class="attach-chip"><span>📎 ${esc(file.name)}</span>
+      <span class="meta">${MT_NAMES[r.media_type]||r.media_type} · 提取到 ${r.chars} 字，随下一条消息一起发送</span>
+      <span class="x" onclick="clearChatAttach()">✕</span></div>`;
+    toast('附件文字提取完成（'+r.chars+'字）');
+  }catch(e){
+    bar.style.display = 'none';
+    chatAttach = null;
+  }finally{
+    attachBusy = false;
+  }
+});
+function clearChatAttach(){
+  chatAttach = null;
+  $('#chatAttachBar').style.display = 'none';
+  $('#chatAttachBar').innerHTML = '';
+}
+window.clearChatAttach = clearChatAttach;
+
+/* ================= 舆情提交 ================= */
+function renderIngestSync(r, noteHtml){
+  const dims = r.dimension_scores||{};
+  return `
+    ${noteHtml||''}
+    <div class="kv">
+      <span class="k">识别公司</span><span>${esc(r.company||'未识别')}</span>
+      <span class="k">事件类型</span><span>${esc(r.event_type||'—')}</span>
+      <span class="k">情感判定</span><span>${sentimentTag(r.sentiment_label)}（均分 ${fmt(r.sentiment_score)}）</span>
+      <span class="k">触发预警</span><span>${alertTag(r.need_alert)}</span>
+      <span class="k">入库ID</span><span class="mono">${esc(r.db_id??'—')}</span>
+    </div>
+    ${Object.keys(dims).length?'<div style="margin-top:12px">'+Object.entries(dims).map(([k,v])=>{
+      const pct = Math.max(0,Math.min(100,(v+1)*50));
+      const untouched = (v===0);  // 分析约定：文本未涉及的维度记0分
+      return `<div class="dimbar"><span class="name">${esc(k)}</span><div class="track"><div class="fill" style="width:${pct}%;${untouched?'background:var(--line-soft)':''}"></div></div><span>${untouched?'<span class="muted">0（未涉及）</span>':fmt(v)}</span></div>`;
+    }).join('')+'</div>':''}`;
+}
+
+/* ---------- 舆情提交：文件选择控件（自定义样式，替代原生file input） ---------- */
+function resetIngestFile(){
+  $('#ingFile').value = '';
+  $('#ingFileName').textContent = '未选择文件';
+  $('#ingFileClear').style.display = 'none';
+}
+$('#btnPickFile').onclick = ()=>$('#ingFile').click();
+$('#ingFile').addEventListener('change', ()=>{
+  const f = $('#ingFile').files[0];
+  if(!f){ resetIngestFile(); return; }
+  $('#ingFileName').textContent = f.name + '（' + (f.size/1024/1024).toFixed(1) + ' MB）';
+  $('#ingFileName').style.color = 'var(--text)';
+  $('#ingFileClear').style.display = 'inline';
+});
+$('#ingFileClear').onclick = resetIngestFile;
+
+/* ---------- 舆情提交：来源信息自动识别 ----------
+   默认"自动识别"模式：正文里的"消息来源：XX，2026年11月11日"等行被自动解析并
+   填入来源名称/日期/来源类型。切到"手动输入"则完全由用户填写，不再自动覆盖。 */
+let ingMode = 'auto';
+let ingSourceTouched = false, ingDateTouched = false, ingTypeTouched = false;
+['ingSource','ingDate','ingType'].forEach((id,i)=>{
+  ['input','change'].forEach(ev=>$('#'+id).addEventListener(ev, ()=>{
+    if(i===0) ingSourceTouched = true;
+    else if(i===1) ingDateTouched = true;
+    else ingTypeTouched = true;
+  }));
+});
+function setIngMode(mode){
+  ingMode = mode;
+  const on = {bg:'var(--acc-bg)', fg:'var(--accent-strong)'};
+  const off = {bg:'transparent', fg:'var(--muted)'};
+  const a = mode==='auto' ? on : off, b = mode==='manual' ? on : off;
+  $('#ingModeAuto').style.background=a.bg; $('#ingModeAuto').style.color=a.fg;
+  $('#ingModeManual').style.background=b.bg; $('#ingModeManual').style.color=b.fg;
+  $('#ingManualFields').style.display = mode==='manual' ? 'flex' : 'none';
+  if(mode==='auto'){ ingSourceTouched=ingDateTouched=ingTypeTouched=false; }
+  refreshAutoSource();
+}
+$('#ingModeAuto').onclick = ()=>setIngMode('auto');
+$('#ingModeManual').onclick = ()=>setIngMode('manual');
+
+function extractSourceInfo(text){
+  const info = { source:null, date:null, type:'' };
+  const dateIn = seg => {
+    const dm = seg.match(/(\d{4})[年\-\/.](\d{1,2})[月\-\/.](\d{1,2})日?/);
+    return dm ? `${dm[1]}-${dm[2].padStart(2,'0')}-${dm[3].padStart(2,'0')}` : null;
+  };
+  // 1) 来源行：兼容 消息来源/信息来源/资料来源/文章来源/内容来源/来源名称/来源
+  const m = text.match(/^\s*(?:消息来源|信息来源|资料来源|文章来源|内容来源|来源名称|来源)\s*[:：]\s*(.+)$/m);
+  if(m){
+    let seg = m[1].trim();
+    info.date = dateIn(seg);
+    if(info.date){
+      seg = seg.replace(/(\d{4})[年\-\/.](\d{1,2})[月\-\/.](\d{1,2})日?/, '').trim();
+      seg = seg.replace(/(?:发布时间|发表时间|刊发时间|时间|日期|发布)\s*[:：]\s*$/, '').trim();
+    }
+    seg = seg.replace(/^[，,。；;、\/\-\s]+|[，,。；;、\/\-\s]+$/g, '');
+    if(seg) info.source = seg;
+  }
+  // 2) 日期行：来源行里没带日期时，找 发布日期/日期/时间 等标签行
+  if(!info.date){
+    const dl = text.match(/^\s*(?:发布日期|发表日期|发布时间|刊发时间|日期|时间|发布)\s*[:：]\s*(.+)$/m);
+    if(dl) info.date = dateIn(dl[1]);
+  }
+  // 3) 来源类型：按来源行+首行关键词推断
+  const head = (m ? m[0] : '') + '\n' + (text.split('\n')[0] || '');
+  if(/(机构公告|公告|财报|电话会|业绩说明会|年报|季报|招股)/.test(head)) info.type = '机构公告';
+  else if(/(研报|研究报告|评级报告|券商)/.test(head)) info.type = '研报';
+  else if(/(微博|微信|推特|股吧|贴吧|论坛|雪球|抖音|小红书|社交媒体|网友|自媒体)/.test(head)) info.type = '社交媒体';
+  else if(/(新闻|资讯|报社|日报|晚报|通讯社|周刊|电视|广播|网)/.test(head)) info.type = '新闻资讯';
+  return info;
+}
+function refreshAutoSource(){
+  if(ingMode !== 'auto'){ $('#ingAutoInfo').textContent = ''; return; }
+  const info = extractSourceInfo($('#ingText').value);
+  if(!ingSourceTouched && info.source) $('#ingSource').value = info.source;
+  if(!ingDateTouched && info.date) $('#ingDate').value = info.date;
+  if(!ingTypeTouched) $('#ingType').value = info.type;
+  const parts = [];
+  if(info.source) parts.push('来源 ' + info.source);
+  if(info.date) parts.push('日期 ' + info.date);
+  if(info.type) parts.push('类型 ' + info.type);
+  $('#ingAutoInfo').textContent = parts.join(' · ');
+}
+$('#ingText').addEventListener('input', refreshAutoSource);
+
+$('#btnIngest').onclick = async ()=>{
+  const raw = $('#ingText').value.trim();
+  const file = $('#ingFile').files[0];
+  if(!raw && !file){ toast('请填写舆情文本，或选择多模态文件', true); return; }
+  const btn=$('#btnIngest'); btn.disabled=true; btn.textContent='分析中…';
+  try{
+    let r, noteHtml='';
+    if(file){
+      // 多模态路径：文件→OCR/ASR提取文字→说明文字拼接→完整入库链路（固定同步）
+      const fd = new FormData();
+      fd.append('file', file);
+      fd.append('caption', raw);
+      fd.append('source', $('#ingSource').value.trim() || 'Web控制台上传');
+      if($('#ingDate').value) fd.append('date', $('#ingDate').value);
+      if($('#ingType').value) fd.append('source_type', $('#ingType').value);
+      r = await api('/api/v1/multimodal/ingest',{method:'POST', body:fd});
+      noteHtml = `<div class="muted" style="margin-bottom:8px;font-size:12px">📎 多模态文件「${esc(file.name)}」已提取文字并入库（多模态入库固定为同步模式）。</div>`;
+    }else{
+      const body = {
+        raw_text: raw, source: $('#ingSource').value.trim() || 'API提交',
+        async_mode: $('#ingAsync').value==='true',
+      };
+      if($('#ingDate').value) body.date = $('#ingDate').value;
+      if($('#ingType').value) body.source_type = $('#ingType').value;
+      r = await api('/api/v1/ingest',{method:'POST', body});
+      if(body.async_mode){
+        $('#ingResultCard').style.display='block';
+        $('#ingResult').innerHTML = `<div class="kv"><span class="k">任务ID</span><span class="mono">${esc(r.task_id)}</span></div>
+          <div class="muted" style="margin-top:8px">已在后台队列处理，结果稍后可通过「公司看板 → 原始舆情记录」查看。</div>`;
+        toast('已提交到后台队列');
+        return;
+      }
+    }
+    $('#ingResultCard').style.display='block';
+    $('#ingResult').innerHTML = renderIngestSync(r, noteHtml);
+    toast('提交成功');
+  }catch(e){}finally{
+    btn.disabled=false; btn.textContent='提交分析';
+    resetIngestFile();
+  }
+};
+
+/* ================= 公司看板 ================= */
+$('#btnCompany').onclick = loadCompanyPanel;
+async function loadCompanyPanel(){
+  const company = $('#cpCompany').value.trim();
+  if(!requireCompany(company)) return;
+  const days = +$('#cpDays').value || 30;
+  try{
+    const [trendR, recR, dimR, evtR] = await Promise.all([
+      api(`/api/v1/companies/${encodeURIComponent(company)}/trend?days=${days}`),
+      api(`/api/v1/companies/${encodeURIComponent(company)}/records?days=${Math.min(days,90)}`),
+      api(`/api/v1/companies/${encodeURIComponent(company)}/dimensions?days=${days}`),
+      api(`/api/v1/companies/${encodeURIComponent(company)}/event-types?days=${days}`),
+    ]);
+    const trend = trendR.trend||[], recs = recR.records||[], dims = dimR.dimensions||{}, events = evtR.distribution||[];
+    $('#cpBody').style.display='block';
+
+    // 汇总卡片
+    const cnt = trend.reduce((s,t)=>s+(t.cnt||0),0);
+    const neg = trend.reduce((s,t)=>s+(t.negative_cnt||0),0);
+    const scores = trend.filter(t=>t.avg_score!=null).map(t=>t.avg_score);
+    const avg = scores.length? scores.reduce((a,b)=>a+b,0)/scores.length : null;
+    $('#cpStats').innerHTML = `
+      <div class="stat"><div class="v">${cnt}</div><div class="k">舆情总数（${days}天）</div></div>
+      <div class="stat"><div class="v">${neg}</div><div class="k">负面条数</div></div>
+      <div class="stat"><div class="v">${fmt(avg==null?null:+avg.toFixed(3))}</div><div class="k">日均情感分</div></div>
+      <div class="stat"><div class="v">${COMPANIES.includes(company)?'✓':'?'}</div><div class="k">公司库内</div></div>`;
+
+    // 图表：缓存数据 + 走可重绘函数（主题切换时按新配色重绘）
+    lastCp = {trend, dims, events};
+    renderCpTrend(); renderCpDims(); renderCpEvents();
+
+    // 记录表
+    renderTable($('#cpRecords'), recs, [
+      {key:'date',label:'日期'},{key:'company',label:'公司'},{key:'event_type',label:'事件类型'},
+      {key:'sentiment_label',label:'情感',render:sentimentTag},
+      {key:'sentiment_score',label:'情感分',render:fmt},
+      {key:'need_alert',label:'预警',render:alertTag},
+      {key:'source_type',label:'来源类型'},{key:'source',label:'来源'},
+      {key:'summary',label:'摘要',render:v=>esc(trunc(v,80))||null},
+      {key:'raw_text',label:'原文',render:v=>esc(trunc(v,60))||null},
+    ]);
+  }catch(e){}
+}
+
+/* ================= 公司对比 ================= */
+$('#btnCompare').onclick = async ()=>{
+  const companies = $('#cmpCompanies').value.split(/[,，、]/).map(s=>s.trim()).filter(Boolean);
+  if(companies.length<2){ toast('请至少填写2家公司（逗号分隔）', true); return; }
+  if(companies.length>5){ toast('最多支持5家公司', true); return; }
+  const days = +$('#cmpDays').value || 30;
+  try{
+    const r = await api('/api/v1/companies/compare',{method:'POST',body:{companies,days}});
+    $('#cmpCard').style.display='block';
+    lastCmp = r;
+    renderCmp();
+    const dates = [...new Set(Object.values(r.series).flat().map(p=>p.date))].sort();
+    $('#cmpExtra').innerHTML = `<div class="muted" style="margin-top:8px;font-size:12px">对比周期：近 ${esc(r.days)} 天，共 ${dates.length} 个数据日。</div>`;
+  }catch(e){}
+};
+
+/* ================= 日报 ================= */
+let reportDate = null;
+$('#btnReport').onclick = async ()=>{
+  const btn=$('#btnReport'); btn.disabled=true; btn.textContent='生成中…';
+  try{
+    const dateQ = $('#rpDate').value ? ('?date='+$('#rpDate').value) : '';
+    const r = await api('/api/v1/reports/daily'+dateQ);
+    reportDate = r.date;
+    $('#rpCard').style.display='block';
+    $('#rpText').textContent = r.report_text || '（日报正文为空）';
+    const stats = r.company_stats||[];
+    $('#rpStatsCard').style.display = stats.length? 'block':'none';
+    renderTable($('#rpStats'), stats, [
+      {key:'company',label:'公司'},{key:'cnt',label:'舆情条数'},
+      {key:'avg_score',label:'情感均分',render:fmt},
+      {key:'negative_cnt',label:'负面条数'},
+    ]);
+    $('#btnExportXlsx').disabled = false; $('#btnExportPdf').disabled = false;
+    toast('日报已加载（'+reportDate+'）');
+  }catch(e){}finally{ btn.disabled=false; btn.textContent='生成 / 查看'; }
+};
+async function exportReport(fmtType){
+  if(!reportDate){ toast('请先生成/查看一份日报', true); return; }
+  try{
+    const res = await fetch(cfg.base+`/api/v1/reports/daily/export?date=${reportDate}&format=${fmtType}`,{headers:headers()});
+    if(!res.ok){ let d=res.status; try{const j=await res.json(); d=j.detail||d;}catch(e){} toast('导出失败：'+d,true); return; }
+    const blob = await res.blob();
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `daily_report_${reportDate}.${fmtType}`;
+    a.click(); URL.revokeObjectURL(a.href);
+  }catch(e){ toast('导出失败：'+e.message, true); }
+}
+$('#btnExportXlsx').onclick = ()=>exportReport('xlsx');
+$('#btnExportPdf').onclick = ()=>exportReport('pdf');
+
+/* ================= 预警看板 ================= */
+$('#btnAlerts').onclick = loadAlerts;
+async function loadAlerts(){
+  const days = +$('#alDays').value || 30;
+  const only = $('#alScope').value==='true';
+  try{
+    const [s, r] = await Promise.all([
+      api(`/api/v1/alerts/stats?days=${days}`),
+      api(`/api/v1/alerts/records?days=${days}&only_triggered=${only}`),
+    ]);
+    $('#alStats').innerHTML = `
+      <div class="stat"><div class="v">${s.total??0}</div><div class="k">记录总数</div></div>
+      <div class="stat"><div class="v">${s.triggered??0}</div><div class="k">初筛触发</div></div>
+      <div class="stat"><div class="v">${s.valid??0}</div><div class="k">复核属实</div></div>
+      <div class="stat"><div class="v">${s.invalid??0}</div><div class="k">判定误报</div></div>
+      <div class="stat"><div class="v">${s.pushed??0}</div><div class="k">已推送</div></div>`;
+    const recs = r.records||[];
+    renderTable($('#alRecords'), recs, [
+      {key:'id',label:'ID'},
+      {key:'date',label:'日期'},{key:'company',label:'公司'},{key:'event_type',label:'事件类型'},
+      {key:'sentiment_label',label:'情感',render:sentimentTag},
+      {key:'sentiment_score',label:'情感分',render:fmt},
+      {key:'need_alert',label:'初筛',render:alertTag},
+      {key:'alert_is_valid',label:'复核',render:v=>v==null?'<span class="muted">未复核</span>':(v===1?'<span class="tag pos">属实</span>':'<span class="tag neg">误报</span>')},
+      {key:'alert_review_reason',label:'复核备注',render:v=>esc(trunc(v,40))||null},
+      {key:'summary',label:'摘要',render:v=>esc(trunc(v,60))||null},
+      {key:'_op',label:'人工复核',render:(v,r)=>r.need_alert?
+        `<button class="btn sm" onclick="overrideAlert(${r.id},true)">属实</button>
+         <button class="btn sm danger" onclick="overrideAlert(${r.id},false)">误报</button>`:'<span class="muted">—</span>'},
+    ]);
+  }catch(e){}
+}
+async function overrideAlert(recordId, isValid){
+  const note = prompt(isValid?'标记为【属实】的备注（可空）：':'标记为【误报】的备注（建议填写理由）：') || '';
+  if(!isValid && !confirm('确认将该预警标记为误报？')) return;
+  const user = prompt('操作人标识（记入审计日志，可空）：') || undefined;
+  try{
+    await api(`/api/v1/alerts/${recordId}/override`,{method:'POST',body:{is_valid:isValid,note:note||null,user_id:user}});
+    toast(`记录 #${recordId} 已标记为${isValid?'属实':'误报'}`);
+    loadAlerts();
+  }catch(e){}
+}
+window.overrideAlert = overrideAlert;
+
+/* ================= 行情联动 ================= */
+$('#btnOverlay').onclick = async ()=>{
+  const company = $('#mkCompany').value.trim();
+  if(!requireCompany(company)) return;
+  const days = +$('#mkDays').value || 30;
+  try{
+    const r = await api(`/api/v1/market/${encodeURIComponent(company)}/overlay?days=${days}`);
+    $('#mkInfo').innerHTML = `公司：<b style="color:var(--accent-strong)">${esc(r.company)}</b>
+      ${r.code?`（代码 <span class="mono">${esc(r.code)}</span>${r.is_mock?'，<span class="tag neu">模拟行情</span>':''}）`:''}
+      　情感×涨跌幅相关系数：<b style="color:var(--accent-strong)">${r.correlation==null?'样本不足':r.correlation.toFixed(3)}</b>
+      　有效样本：${r.sample_size}`;
+    $('#mkDisclaimer').style.display='block';
+    $('#mkDisclaimer').textContent = r.disclaimer || '';
+    lastOverlay = r;
+    renderOverlay();
+  }catch(e){}
+};
+
+$('#btnBacktest').onclick = async ()=>{
+  const body = {
+    days: +$('#btDays').value || 90,
+    alert_scope: $('#btScope').value,
+  };
+  const comp = $('#btCompany').value.trim(); if(comp) body.company = comp;
+  const hold = $('#btHold').value; if(hold) body.holding_days = +hold;
+  const btn=$('#btnBacktest'); btn.disabled=true; btn.textContent='回测中…';
+  try{
+    const r = await api('/api/v1/market/backtest',{method:'POST',body});
+    $('#btResult').innerHTML = `
+      <div class="stat-grid">
+        <div class="stat"><div class="v">${r.samples??0}</div><div class="k">信号样本数</div></div>
+        <div class="stat"><div class="v">${r.avg_return_pct==null?'—':(+r.avg_return_pct).toFixed(2)+'%'}</div><div class="k">平均涨跌幅</div></div>
+        <div class="stat"><div class="v">${pct(r.win_rate)}</div><div class="k">上涨占比</div></div>
+        <div class="stat"><div class="v">${r.positive_count??0} / ${r.negative_count??0}</div><div class="k">涨 / 跌案例</div></div>
+        <div class="stat"><div class="v">${r.holding_days??'—'}</div><div class="k">持有交易日</div></div>
+      </div>
+      <div id="btDetails"></div>
+      <div class="disclaimer">${esc(r.disclaimer||'')}</div>`;
+    lastBt = r;
+    renderBtDetails();
+  }catch(e){}finally{ btn.disabled=false; btn.textContent='运行回测'; }
+};
+
+/* ================= 行业热度 ================= */
+$('#btnIndustry').onclick = loadIndustry;
+async function loadIndustry(){
+  const days = +$('#indDays').value || 7;
+  try{
+    const r = await api(`/api/v1/industry/ranking?days=${days}`);
+    renderTable($('#indTable'), r.ranking||[], null);
+    toast('行业热度已刷新');
+  }catch(e){}
+}
+
+/* ================= 用量与审计 ================= */
+$('#btnUsage').onclick = loadUsage;
+async function loadUsage(){
+  const days = +$('#usDays').value || 30;
+  const action = $('#usAction').value.trim();
+  try{
+    const [u, a] = await Promise.all([
+      api(`/api/v1/usage/stats?days=${days}`),
+      api(`/api/v1/audit-log?days=${days}${action?('&action='+encodeURIComponent(action)):''}`),
+    ]);
+    // 用量统计结构做通用展示：数字字段做成卡片，其余进明细表
+    const numeric = Object.entries(u).filter(([,v])=>typeof v==='number');
+    const rest = Object.entries(u).filter(([,v])=>typeof v!=='number');
+    $('#usStats').innerHTML = numeric.map(([k,v])=>
+      `<div class="stat"><div class="v">${v.toLocaleString()}</div><div class="k">${esc(k)}</div></div>`).join('') || '<div class="empty">暂无用量数据</div>';
+    if(rest.length){
+      renderTable($('#usDetail'), rest.map(([k,v])=>({指标:k,值:typeof v==='object'?JSON.stringify(v):v})));
+    }else $('#usDetail').innerHTML = '<div class="empty">无更多明细</div>';
+    const recs = a.records||[];
+    renderTable($('#usAudit'), recs, [
+      {key:'id',label:'ID'},{key:'created_at',label:'时间'},{key:'action',label:'动作'},
+      {key:'user_id',label:'操作人'},{key:'target_type',label:'对象类型'},{key:'target_id',label:'对象ID'},
+      {key:'detail',label:'详情',render:v=>esc(trunc(v,90))||null},
+    ]);
+  }catch(e){}
+}
+
+/* ================= 系统配置（schema驱动，按.env.example全量生成） ================= */
+let mcLoaded = false;
+let SYS_SCHEMA = null, SYS_VALUES = {};
+
+function sysFieldInput(f, phOverride){
+  const val = SYS_VALUES[f.key] ?? '';
+  const id = 'sys_' + f.key;
+  if(f.type==='select' || f.type==='bool'){
+    // 模板底稿：模板里留空的键给一个「未设置」选项，避免误把默认值当成用户选择
+    const opts = f.type==='bool' ? ['','true','false'] : ['', ...f.options];
+    const labels = {'':'（未设置）','true':'true','false':'false',
+      'openai':'OpenAI兼容（DeepSeek/GLM/vLLM/Ollama等）','anthropic':'Anthropic'};
+    return `<select id="${id}">${opts.map(o=>`<option value="${esc(o)}"${String(val)===o?' selected':''}>${esc(labels[o]??o)}</option>`).join('')}</select>`;
+  }
+  if(f.type==='password'){
+    const ph = phOverride || (val ? `模板默认：${val}（输入新值=修改，留空=保持模板）` : '留空=不设置');
+    return `<input id="${id}" type="password" placeholder="${esc(ph)}" autocomplete="new-password">`;
+  }
+  const tp = (f.type==='int'||f.type==='float') ? 'number' : 'text';
+  const step = f.type==='float' ? 'step="any"' : '';
+  return `<input id="${id}" type="${tp}" ${step} value="${esc(val)}"${phOverride?` placeholder="${esc(phOverride)}"`:''}>`;
+}
+
+/* LLM 模型卡片：单接口形态（接口供应商 + Base URL + 模型名 + API Key），
+   按所选接口只显示对应的一组接入字段，不再同时摆出 OpenAI 与 Anthropic 两套。 */
+function renderLlmCard(card, g){
+  const F = (key, label, ph, span) => {
+    const f = g.fields.find(x=>x.key===key);
+    if(!f) return '';
+    return `<div class="field"${span?' style="grid-column:1/-1"':''}><label>${esc(label||f.label)}</label>${sysFieldInput(f, ph)}</div>`;
+  };
+  card.innerHTML = `<h3>${esc(g.group)}</h3>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(230px,1fr));gap:12px 16px;align-items:end">
+      ${F('LLM_PROVIDER','接口（供应商）')}
+      ${F('LLM_STRUCTURED_METHOD')}
+      <div id="llmBlockOpenai" style="display:contents">
+        ${F('OPENAI_BASE_URL','接入地址（Base URL，空=官方端点）','如 https://api.deepseek.com/v1 或 http://localhost:8000/v1',true)}
+        ${F('OPENAI_MODEL','模型名（model_name）','如 deepseek-chat / Qwen/Qwen3-8B-AWQ / qwen3:8b')}
+        ${F('OPENAI_API_KEY','API Key')}
+      </div>
+      <div id="llmBlockAnthropic" style="display:none">
+        ${F('ANTHROPIC_BASE_URL','接入地址（Base URL，预留）','',true)}
+        ${F('ANTHROPIC_MODEL','模型名（model_name）')}
+        ${F('ANTHROPIC_API_KEY','API Key')}
+      </div>
+      ${F('LLM_TIMEOUT')}
+      ${F('LLM_MAX_RETRIES')}
+      ${F('RETRY_BASE_DELAY')}
+    </div>`;
+  const syncLlmBlocks = ()=>{
+    const p = $('#sys_LLM_PROVIDER') ? $('#sys_LLM_PROVIDER').value : '';
+    const openai = p !== 'anthropic';
+    const oa = $('#llmBlockOpenai'), an = $('#llmBlockAnthropic');
+    if(oa) oa.style.display = openai ? 'contents' : 'none';
+    if(an) an.style.display = openai ? 'none' : 'contents';
+  };
+  const sel = $('#sys_LLM_PROVIDER');
+  if(sel) sel.addEventListener('change', syncLlmBlocks);
+  syncLlmBlocks();
+}
+
+function renderSysConfig(){
+  const host = $('#sysGroups'); host.innerHTML='';
+  for(const g of SYS_SCHEMA.groups){
+    const card = document.createElement('div'); card.className='card';
+    if(g.group === 'LLM 模型'){
+      renderLlmCard(card, g);
+    }else{
+      const rows = g.fields.map(f=>{
+        const w = f.wide ? 'flex:1;min-width:300px' : 'min-width:170px';
+        return `<div class="field" style="${w}"><label>${esc(f.label)}</label>${sysFieldInput(f)}</div>`;
+      }).join('');
+      card.innerHTML = `<h3>${esc(g.group)}</h3><div class="row">${rows}</div>`;
+    }
+    if(g.test){
+      card.insertAdjacentHTML('beforeend', `<div class="row" style="margin-top:12px"><button class="btn" id="btnMcTest">测试连接</button><span class="muted" style="font-size:12px;align-self:center">测试的是当前运行中的配置，不是本表单填写的值</span><div id="mcTestResult" style="flex:1"></div></div>`);
+    }
+    host.appendChild(card);
+  }
+  const save = document.createElement('div'); save.className='card';
+  save.innerHTML = `<div class="row">
+      <button class="btn primary" id="btnMcSave">保存为新的 .env</button>
+      <button class="btn ghost" id="btnMcReload">重置为模板</button>
+      <span class="muted" style="font-size:12px;align-self:center">与模板不同的项才会写入 .env.new。</span>
+    </div><div id="mcSaveResult" style="margin-top:12px"></div>`;
+  host.appendChild(save);
+  if($('#btnMcTest')) $('#btnMcTest').onclick = mcTest;
+  $('#btnMcSave').onclick = saveSysConfig;
+  $('#btnMcReload').onclick = ()=>loadModelConfig(true);
+}
+
+async function loadModelConfig(force){
+  if(mcLoaded && !force) return;
+  fillConnForm();
+  try{
+    const r = await api('/api/v1/model-config/system');
+    SYS_SCHEMA = r; SYS_VALUES = r.values || {};
+    renderSysConfig();
+    mcLoaded = true;
+  }catch(e){
+    $('#sysGroups').innerHTML = '<div class="card"><div class="empty">系统配置加载失败，请检查服务连接后重新打开本页</div></div>';
+  }
+}
+
+function collectSysChanges(){
+  const updates = {};
+  for(const g of SYS_SCHEMA.groups) for(const f of g.fields){
+    const el = $('#sys_'+f.key); if(!el) continue;
+    const v = el.value.trim();
+    const baseline = String(SYS_VALUES[f.key]??'');
+    if(f.type==='password'){ if(v && v!==baseline) updates[f.key]=v; }
+    else if(v !== baseline) updates[f.key]=v;
+  }
+  return updates;
+}
+
+async function saveSysConfig(){
+  const updates = collectSysChanges();
+  const box = $('#mcSaveResult');
+  if(!Object.keys(updates).length){ box.innerHTML='<div class="muted">填写内容与模板无差异，未生成文件。</div>'; return; }
+  const btn=$('#btnMcSave'); btn.disabled=true; btn.textContent='保存中…';
+  try{
+    const r = await api('/api/v1/model-config/system',{method:'PUT',body:{updates}});
+    if(!r.saved){
+      box.innerHTML = `<div class="muted">${esc(r.message||'与模板无差异，未生成文件')}</div>`;
+    }else{
+      box.innerHTML = `<div><span class="tag pos">已生成 ${esc(r.saved_path.split(/[\\/]/).pop())}</span>
+        （${r.count} 项与模板不同）</div>
+        <div class="kv" style="margin-top:8px">
+          <span class="k">文件位置</span><span class="mono">${esc(r.saved_path)}</span>
+          <span class="k">改动项</span><span class="mono">${esc(r.changed_keys.join('、'))}</span>
+        </div>
+        <div class="muted" style="margin-top:8px;font-size:12px">当前运行的服务和现有 .env 未被改动。确认内容无误后：把 <b>.env.new</b> 重命名为 <b>.env</b>，重启服务即可按新配置启动（界面上的「需重启」标记此时才全部清零）。</div>`;
+      toast('已保存为 .env.new');
+    }
+  }catch(e){}finally{ btn.disabled=false; btn.textContent='保存为新的 .env'; }
+}
+
+async function mcTest(){
+  const btn=$('#btnMcTest'); btn.disabled=true; btn.textContent='测试中…';
+  const box=$('#mcTestResult');
+  box.innerHTML = '<div class="muted">正在发送最小测试消息…</div>';
+  try{
+    const r = await api('/api/v1/model-config/test',{method:'POST',body:{}});
+    if(r.ok){
+      box.innerHTML = `<span class="tag pos">连接成功</span>
+        <div class="kv" style="margin-top:8px">
+          <span class="k">供应商/模型</span><span>${esc(r.provider)} / <b style="color:var(--accent-strong)">${esc(r.model)}</b></span>
+          <span class="k">接入地址</span><span class="mono">${esc(r.base_url)}</span>
+          <span class="k">耗时</span><span>${r.latency_ms} ms</span>
+          <span class="k">模型回复</span><span>${esc(r.reply)}</span>
+        </div>`;
+      toast('模型连接测试通过');
+    }else{
+      box.innerHTML = `<span class="tag neg">连接失败</span>
+        <div class="kv" style="margin-top:8px">
+          <span class="k">供应商/模型</span><span>${esc(r.provider)} / ${esc(r.model)}</span>
+          <span class="k">接入地址</span><span class="mono">${esc(r.base_url)}</span>
+          <span class="k">耗时</span><span>${r.latency_ms} ms</span>
+          <span class="k">错误</span><span style="color:var(--up);word-break:break-all">${esc(r.error)}</span>
+        </div>
+        <div class="muted" style="font-size:12px;margin-top:6px">常见原因：Key 无效/欠费、BASE_URL 与模型名不匹配（如 DeepSeek 地址填了 OpenAI 模型名）、网络不通。</div>`;
+      toast('模型连接测试失败', true);
+    }
+  }catch(e){ box.innerHTML=''; }finally{ btn.disabled=false; btn.textContent='测试连接'; }
+};
+
+/* ================= 初始化 ================= */
+newSession();
+$('#ingDate').value = new Date().toISOString().slice(0,10);
+$('#rpDate').value = new Date().toISOString().slice(0,10);
+loadCompanies();
+checkHealth();
+</script>
+</body>
+</html>
